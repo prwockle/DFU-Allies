@@ -1322,10 +1322,14 @@ namespace DaggerfallWorkshop.Game
         /// </summary>
         /// <param name="active">the desired activation state for the map objects to be set</param>
         private void SetActivationStateOfMapObjects(bool active)
-        {          
-            gameobjectGeometry.SetActive(active);
+        {
+            // Co-op: unmapped places (Purgatory) have neither. Throwing here left the map camera alive after
+            // closing, covering the view with its blue background.
+            if (gameobjectGeometry != null)
+                gameobjectGeometry.SetActive(active);
 
-            gameobjectBeacons.SetActive(active);
+            if (gameobjectBeacons != null)
+                gameobjectBeacons.SetActive(active);
 
             if (gameObjectUserNoteMarkers != null)
                 gameObjectUserNoteMarkers.SetActive(active);

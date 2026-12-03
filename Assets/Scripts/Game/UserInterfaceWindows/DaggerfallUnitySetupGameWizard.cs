@@ -71,7 +71,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         Checkbox retro320x200WorldRendering;
 
         Color unselectedTextColor = new Color(0.6f, 0.6f, 0.6f, 1f);
-        Color selectedTextColor = new Color(0.0f, 0.8f, 0.0f, 1.0f);
+        Color selectedTextColor = new Color(0.95f, 0.2f, 0.15f, 1.0f);     // Co-op: red (stock: green)
         Color secondaryTextColor = new Color(0.8f, 0.8f, 0.8f, 1.0f);
 
         #endregion
@@ -96,6 +96,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         Color backgroundColor = new Color(0, 0, 0, 0.8f);
         Color confirmEnabledBackgroundColor = new Color(0.0f, 0.5f, 0.0f, 0.4f);
         Color confirmDisabledBackgroundColor = new Color(0.5f, 0.0f, 0.0f, 0.4f);
+        Color outlineColor = new Color(0.85f, 0.1f, 0.1f, 1.0f);            // Co-op: red borders (stock: white)
 
         Resolution initialResolution;
         Resolution[] availableResolutions;
@@ -104,6 +105,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         SetupStages currentStage = SetupStages.None;
         string arena2Path = string.Empty;
         bool moveNextStage = false;
+        int launchOnFrame = 0;      // Co-op: scene load waits until the LOADING screen has been drawn
 
         #endregion
 
@@ -145,6 +147,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             exitButton.VerticalAlignment = VerticalAlignment.Bottom;
             exitButton.BackgroundColor = new Color(0.2f, 0.2f, 0.2f, 0.6f);
             exitButton.Outline.Enabled = true;
+            exitButton.Outline.Color = outlineColor;
             exitButton.Label.Text = GetText("exit");
             exitButton.OnMouseClick += ExitButton_OnMouseClick;
             exitButton.Hotkey = DaggerfallShortcut.GetBinding(DaggerfallShortcut.Buttons.GameSetupExit);
@@ -189,12 +192,44 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 InputManager.Instance.EnableController = DaggerfallUnity.Settings.EnableController;
             }
 
+            // Co-op: a few frames after the LOADING screen went up, load the game
+            if (launchOnFrame > 0 && Time.frameCount >= launchOnFrame)
+            {
+                launchOnFrame = 0;
+                SceneManager.LoadScene(DaggerfallWorkshop.Game.Utility.SceneControl.GameSceneIndex);
+                return;
+            }
+
             // Move to next setup stage
             if (moveNextStage)
             {
                 ShowNextStage();
                 moveNextStage = false;
             }
+        }
+
+        // Co-op: everything goes black, with LOADING in the middle
+        void ShowLaunchScreen()
+        {
+            ParentPanel.BackgroundTexture = null;
+            ParentPanel.BackgroundColor = Color.black;
+
+            // Earlier screens' panels and labels can run past the 320x200 area (long text, centred): into the side
+            // margins of a wide window, over the black. Nothing of them stays.
+            NativePanel.Components.Clear();
+
+            Panel cover = new Panel();
+            cover.Position = Vector2.zero;
+            cover.Size = new Vector2(320, 200);
+            cover.BackgroundColor = Color.black;
+            NativePanel.Components.Add(cover);
+
+            TextLabel loading = new TextLabel(DaggerfallUI.Instance.Font2);
+            loading.Text = "LOADING";
+            loading.TextScale = 1.4f;
+            loading.HorizontalAlignment = HorizontalAlignment.Center;
+            loading.VerticalAlignment = VerticalAlignment.Middle;
+            cover.Components.Add(loading);
         }
 
         void ShowGameFolderStage()
@@ -213,6 +248,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             browserPanel.VerticalAlignment = VerticalAlignment.Middle;
             browserPanel.Size = browserPanelSize;
             browserPanel.Outline.Enabled = true;
+            browserPanel.Outline.Color = outlineColor;
             NativePanel.Components.Add(browserPanel);
 
             // Setup screen text
@@ -226,6 +262,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             // Setup folder browser
             browser.Position = new Vector2(4, 30);
             browser.Size = new Vector2(250, 104);
+            browser.OutlineColor = outlineColor;
             browser.HorizontalAlignment = HorizontalAlignment.Center;
             browser.ConfirmEnabled = false;
             browser.OnConfirmPath += Browser_OnConfirmPath;
@@ -278,6 +315,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 
             // Add resolution panel
             resolutionPanel.Outline.Enabled = true;
+            resolutionPanel.Outline.Color = outlineColor;
             resolutionPanel.BackgroundColor = backgroundColor;
             resolutionPanel.HorizontalAlignment = HorizontalAlignment.Left;
             resolutionPanel.VerticalAlignment = VerticalAlignment.Middle;
@@ -379,6 +417,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             testOrConfirmButton.Position = new Vector2(0, 160);
             testOrConfirmButton.Size = new Vector2(40, 12);
             testOrConfirmButton.Outline.Enabled = true;
+            testOrConfirmButton.Outline.Color = outlineColor;
             testOrConfirmButton.Label.Text = testText;
             testOrConfirmButton.BackgroundColor = new Color(0.0f, 0.5f, 0.0f, 0.4f);
             testOrConfirmButton.HorizontalAlignment = HorizontalAlignment.Center;
@@ -483,6 +522,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 
             // Add options panel
             optionsPanel.Outline.Enabled = true;
+            optionsPanel.Outline.Color = outlineColor;
             optionsPanel.BackgroundColor = backgroundColor;
             optionsPanel.HorizontalAlignment = HorizontalAlignment.Center;
             //optionsPanel.VerticalAlignment = VerticalAlignment.Middle;
@@ -491,16 +531,19 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             NativePanel.Components.Add(optionsPanel);
 
             // Add title text
+            // Co-op: the mod's name, shrunk to fit the panel
             TextLabel titleLabel = new TextLabel(DaggerfallUI.Instance.Font2);
-            titleLabel.Text = "Daggerfall Unity";
+            titleLabel.Text = CoopMod.CoopInfo.Name;
             titleLabel.Position = new Vector2(0, 15);
-            titleLabel.TextScale = 1.4f;
+            float titleWidth = DaggerfallUI.Instance.Font2.CalculateTextWidth(titleLabel.Text, Vector2.one);
+            titleLabel.TextScale = titleWidth > 0 ? Mathf.Min(1.4f, 300f / titleWidth) : 1.4f;
             titleLabel.HorizontalAlignment = HorizontalAlignment.Center;
             optionsPanel.Components.Add(titleLabel);
 
             // Add version text
             TextLabel versionLabel = new TextLabel(DaggerfallUI.DefaultFont);
-            versionLabel.Text = string.Format("{0} v{1}", char.ToUpper(VersionInfo.DaggerfallUnityStatus[0]) + VersionInfo.DaggerfallUnityStatus.Substring(1), VersionInfo.DaggerfallUnityVersion);
+            // Co-op: mod short name and version, then the Daggerfall Unity release it's built on
+            versionLabel.Text = string.Format("{0} v{1}  (Daggerfall Unity {2})", CoopMod.CoopInfo.ShortName, CoopMod.CoopInfo.Version, VersionInfo.DaggerfallUnityVersion);
             versionLabel.Position = new Vector2(0, 40);
             versionLabel.TextScale = 1.0f;
             versionLabel.HorizontalAlignment = HorizontalAlignment.Center;
@@ -568,6 +611,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             optionsConfirmButton.Position = new Vector2(0, optionsPanel.InteriorHeight - 15);
             optionsConfirmButton.Size = new Vector2(40, 12);
             optionsConfirmButton.Outline.Enabled = true;
+            optionsConfirmButton.Outline.Color = outlineColor;
             optionsConfirmButton.Label.Text = GetText("play");
             optionsConfirmButton.BackgroundColor = new Color(0.0f, 0.5f, 0.0f, 0.4f);
             optionsConfirmButton.HorizontalAlignment = HorizontalAlignment.Center;
@@ -610,6 +654,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 ShowModsButton.BackgroundColor = optionsConfirmButton.BackgroundColor;
                 ShowModsButton.Label.TextColor = optionsConfirmButton.Label.TextColor;
                 ShowModsButton.Outline.Enabled = true;
+                ShowModsButton.Outline.Color = outlineColor;
                 optionsPanel.Components.Add(ShowModsButton);
                 ShowModsButton.OnMouseClick += ModsButton_OnOnMouseBlick;
                 ShowModsButton.Hotkey = DaggerfallShortcut.GetBinding(DaggerfallShortcut.Buttons.GameSetupMods);
@@ -623,6 +668,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             AdvancedSettingsButton.BackgroundColor = optionsConfirmButton.BackgroundColor;
             AdvancedSettingsButton.Label.TextColor = optionsConfirmButton.Label.TextColor;
             AdvancedSettingsButton.Outline.Enabled = true;
+            AdvancedSettingsButton.Outline.Color = outlineColor;
             optionsPanel.Components.Add(AdvancedSettingsButton);
             AdvancedSettingsButton.OnMouseClick += AdvancedSettingsButton_OnOnMouseBlick;
             AdvancedSettingsButton.Hotkey = DaggerfallShortcut.GetBinding(DaggerfallShortcut.Buttons.GameSetupAdvancedSettings);
@@ -730,7 +776,9 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 //    ShowSummaryPanel();
                 //    break;
                 case SetupStages.LaunchGame:
-                    SceneManager.LoadScene(DaggerfallWorkshop.Game.Utility.SceneControl.GameSceneIndex);
+                    // Co-op: loading the game scene (and every mod) blocks for a while: draw why first
+                    ShowLaunchScreen();
+                    launchOnFrame = Time.frameCount + 3;
                     break;
             }
         }

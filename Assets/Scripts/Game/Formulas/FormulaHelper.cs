@@ -354,8 +354,15 @@ namespace DaggerfallWorkshop.Game.Formulas
         }
 
         // Calculate whether the player is successful at pacifying an enemy.
+        // Co-op: false here = no pacification in that language can succeed (familiars speak only their own
+        // kind's tongue), regardless of the game or a mod override
+        public static Func<PlayerEntity, DFCareer.Skills, bool> CoopMayPacify;
+
         public static bool CalculateEnemyPacification(PlayerEntity player, DFCareer.Skills languageSkill)
         {
+            if (CoopMayPacify != null && !CoopMayPacify(player, languageSkill))
+                return false;
+
             Func<PlayerEntity, DFCareer.Skills, bool> del;
             if (TryGetOverride("CalculateEnemyPacification", out del))
                 return del(player, languageSkill);
@@ -535,7 +542,18 @@ namespace DaggerfallWorkshop.Game.Formulas
         /// <param name="weaponAnimTime">Time the weapon animation lasted before the attack in ms, used for bow drawing </param>
         /// <param name="weapon">The weapon item being used</param>
         /// <returns>Damage inflicted to target, can be 0 for a miss or ineffective hit</returns>
+        // Co-op: rescales CalculateAttackDamage's result (stock or mod override) - host difficulty dials
+        public static Func<DaggerfallEntity, DaggerfallEntity, int, int> CoopScaleAttackDamage;
+
         public static int CalculateAttackDamage(DaggerfallEntity attacker, DaggerfallEntity target, bool isEnemyFacingAwayFromPlayer, int weaponAnimTime, DaggerfallUnityItem weapon)
+        {
+            int damage = CalculateAttackDamageUnscaled(attacker, target, isEnemyFacingAwayFromPlayer, weaponAnimTime, weapon);
+            if (CoopScaleAttackDamage != null && attacker != null && target != null)
+                damage = CoopScaleAttackDamage(attacker, target, damage);
+            return damage;
+        }
+
+        static int CalculateAttackDamageUnscaled(DaggerfallEntity attacker, DaggerfallEntity target, bool isEnemyFacingAwayFromPlayer, int weaponAnimTime, DaggerfallUnityItem weapon)
         {
             if (attacker == null || target == null)
                 return 0;
@@ -777,6 +795,10 @@ namespace DaggerfallWorkshop.Game.Formulas
             int minBaseDamage = CalculateHandToHandMinDamage(attacker.Skills.GetLiveSkillValue(DFCareer.Skills.HandToHand));
             int maxBaseDamage = CalculateHandToHandMaxDamage(attacker.Skills.GetLiveSkillValue(DFCareer.Skills.HandToHand));
             int damage = UnityEngine.Random.Range(minBaseDamage, maxBaseDamage + 1);
+
+            // Co-op: player in a creature's body strikes like that creature
+            if (player && CoopMod.CoopFamiliar.HandsTied)
+                damage = CoopMod.CoopFamiliar.RollDamage();
 
             // Apply damage modifiers.
             damage += damageModifier;
@@ -1973,7 +1995,21 @@ namespace DaggerfallWorkshop.Game.Formulas
             return 30 + daedraRep + bonus;
         }
 
+        // Co-op: host dial for gold found - loot, quest rewards, pickpocketing, shop sell prices (see CoopRules)
+        public static Func<int, int> CoopScaleGold;
+
+        public static int CoopGold(int amount)
+        {
+            return CoopScaleGold != null && amount > 0 ? CoopScaleGold(amount) : amount;
+        }
+
         public static int CalculateTradePrice(int cost, int shopQuality, bool selling)
+        {
+            int price = CalculateTradePriceUnscaled(cost, shopQuality, selling);
+            return selling ? CoopGold(price) : price;
+        }
+
+        static int CalculateTradePriceUnscaled(int cost, int shopQuality, bool selling)
         {
             Func<int, int, bool, int> del;
             if (TryGetOverride("CalculateTradePrice", out del))
@@ -2230,6 +2266,15 @@ namespace DaggerfallWorkshop.Game.Formulas
             // Multipliers for target type
             totalCost.goldCost = ApplyTargetCostMultiplier(totalCost.goldCost, targetType);
             totalCost.spellPointCost = ApplyTargetCostMultiplier(totalCost.spellPointCost, targetType);
+
+            // Co-op: familiar spells are weakened, which by the sums above also makes them cheap
+            if (CoopMod.CoopFamiliar.Active && (casterEntity == null || casterEntity == GameManager.Instance.PlayerEntity))
+                totalCost.spellPointCost = CoopMod.CoopFamiliar.SpellPointCost(totalCost.spellPointCost);
+
+            // Co-op: a free spell (Teleport To Exit), a leader's half price
+            totalCost.spellPointCost = CoopMod.CoopSpells.SpellPointCost(effectEntries, casterEntity, totalCost.spellPointCost);
+            if (totalCost.spellPointCost == 0)
+                return totalCost;
 
             // Set vampire spell cost
             if (minimumCastingCost)

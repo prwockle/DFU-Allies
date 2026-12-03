@@ -192,6 +192,7 @@ namespace DaggerfallWorkshop.Game.Items
 
             // Random gold
             int goldCount = Random.Range(matrix.MinGold, matrix.MaxGold + 1) * playerEntity.Level;
+            goldCount = DaggerfallWorkshop.Game.Formulas.FormulaHelper.CoopGold(goldCount);
             if (goldCount > 0)
             {
                 items.Add(ItemBuilder.CreateGoldPieces(goldCount));

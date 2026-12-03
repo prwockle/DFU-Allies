@@ -85,6 +85,26 @@ namespace DaggerfallWorkshop.Game.Utility
             else
                 result = CodeCompiler.CompileAssemblyFromFileBatch(compilerparams, sources);
 
+            // Co-op: compiler itself crashed (error at no line, not in the code) - seen when referencing assemblies
+            // of mods compiled earlier this run. Retry without those: few mods need another's.
+            if (result.CompiledAssembly == null && CompilerCrashed(result) && DynamicAssemblyResolver.Count > 0)
+            {
+                var fewer = new CompilerParameters();
+                foreach (string reference in compilerparams.ReferencedAssemblies)
+                {
+                    if (!DynamicAssemblyResolver.ContainsKey(reference))
+                        fewer.ReferencedAssemblies.Add(reference);
+                }
+                fewer.GenerateExecutable = false;
+                fewer.GenerateInMemory = GenerateInMemory;
+                UnityEngine.Debug.LogWarning("[Compiler] The compiler failed taking in the other mods' code; trying without it.");
+                CompilerResults retry = isSource
+                    ? CodeCompiler.CompileAssemblyFromSourceBatch(fewer, sources)
+                    : CodeCompiler.CompileAssemblyFromFileBatch(fewer, sources);
+                if (retry.CompiledAssembly != null)
+                    result = retry;
+            }
+
 
             if (result.CompiledAssembly != null)
             {
@@ -115,6 +135,16 @@ namespace DaggerfallWorkshop.Game.Utility
 
             // Return the assembly
             return result.CompiledAssembly;
+        }
+
+        static bool CompilerCrashed(CompilerResults result)
+        {
+            foreach (CompilerError error in result.Errors)
+            {
+                if (!error.IsWarning && error.Line == 0 && string.IsNullOrEmpty(error.ErrorNumber))
+                    return true;
+            }
+            return false;
         }
 
         static bool GetSpecificLine(string text, int lineNumber, out string line)

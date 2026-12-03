@@ -183,6 +183,12 @@ namespace DaggerfallWorkshop
         }
 
         /// <summary>
+        /// Co-op: raised whenever a sound index is played once through any DaggerfallAudioSource
+        /// (source, sound index, volume). Mirrors player sounds to other players.
+        /// </summary>
+        public static event Action<DaggerfallAudioSource, int, float> OnPlayOneShotRaised;
+
+        /// <summary>
         /// Plays sound index once without changing clip on AudioSource.
         /// </summary>
         public void PlayOneShot(int soundIndex, float spatialBlend = 1, float volumeScale = 1f)
@@ -194,6 +200,8 @@ namespace DaggerfallWorkshop
                 {
                     audioSource.spatialBlend = spatialBlend;
                     audioSource.PlayOneShotWhenReady(clip, volumeScale);
+                    if (OnPlayOneShotRaised != null)
+                        OnPlayOneShotRaised(this, soundIndex, volumeScale);
                 }
             }
         }

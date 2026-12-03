@@ -1,0 +1,27 @@
+{
+    "Version": "1.0",
+    "Sections": [
+        {
+            "Name": "Humans",
+            "Description": "",
+            "IsAdvanced": false,
+            "Keys": [
+                {
+                    "Value": true,
+                    "Name": "SeeByLight",
+                    "Description": "Humans in dungeons see you only when you are lit",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Value": true,
+                    "Name": "Wander",
+                    "Description": "Idle humans walk around instead of standing still",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                }
+            ],
+            "$version": "v1"
+        }
+    ]
+}

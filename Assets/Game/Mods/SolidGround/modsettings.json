@@ -1,0 +1,22 @@
+{
+    "Version": "1.0",
+    "Sections": [
+        {
+            "Name": "Ground",
+            "Description": "",
+            "IsAdvanced": false,
+            "Keys": [
+                {
+                    "Min": 0.5,
+                    "Max": 5.0,
+                    "Value": 1.5,
+                    "Name": "Depth",
+                    "Description": "How far under the surface your feet must be before you are put back, in metres",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.SliderFloatKey"
+                }
+            ],
+            "$version": "v1"
+        }
+    ]
+}

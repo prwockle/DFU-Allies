@@ -99,11 +99,23 @@ namespace DaggerfallWorkshop.Game.Questing.Actions
         }
 
         /// <summary>
+        /// Co-op: tasks a "pc at" action toggles by where THIS player is, as "quest UID:task name".
+        /// Each game computes these itself, so they're never shared (see CoopQuestSync).
+        /// </summary>
+        public static readonly System.Collections.Generic.HashSet<string> CoopLocationDrivenTasks = new System.Collections.Generic.HashSet<string>();
+        string coopKey;
+
+        /// <summary>
         /// Continuously checks where player is and sets target true/false based on site properties.
         /// </summary>
         public override void Update(Task caller)
         {
             bool result;
+
+            if (taskSymbol != null && coopKey == null)
+                coopKey = ParentQuest.UID + ":" + taskSymbol.Name;
+            if (coopKey != null)
+                CoopLocationDrivenTasks.Add(coopKey);
 
             if (placeSymbol != null)
             {

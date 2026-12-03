@@ -984,8 +984,10 @@ namespace DaggerfallWorkshop.Game.Serialization
         string CreateNewSavePath(Dictionary<int, string> saveFolders)
         {
             // Find first available save index in dictionary
+            // Co-op: and on disk. Two copies of the game on one PC share this folder and save at the same
+            // moment; the list in memory doesn't know the other one's new folder, so both took the same slot.
             int key = 0;
-            while (saveFolders.ContainsKey(key))
+            while (saveFolders.ContainsKey(key) || Directory.Exists(Path.Combine(UnitySavePath, savePrefix + key)))
             {
                 key++;
             }

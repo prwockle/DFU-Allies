@@ -1460,8 +1460,21 @@ namespace DaggerfallWorkshop.Game
         protected virtual void RaiseOnTransitionInteriorEvent(StaticDoor staticDoor, DaggerfallInterior daggerfallInterior)
         {
             TransitionEventArgs args = new TransitionEventArgs(TransitionType.ToBuildingInterior, staticDoor, daggerfallInterior);
-            if (OnTransitionInterior != null)
+            if (OnTransitionInterior == null)
+                return;
+
+            if (CoopListenerSeed == null)
+            {
                 OnTransitionInterior(args);
+                return;
+            }
+
+            // Co-op: each listener in turn, with the same seed for every player (see CoopSeededCall)
+            foreach (Delegate listener in OnTransitionInterior.GetInvocationList())
+            {
+                OnTransitionInteriorEventHandler handler = (OnTransitionInteriorEventHandler)listener;
+                CoopSeededCall(listener, args, a => handler(a));
+            }
         }
 
         // OnTransitionExterior
@@ -1477,11 +1490,71 @@ namespace DaggerfallWorkshop.Game
         // OnTransitionDungeonInterior
         public delegate void OnTransitionDungeonInteriorEventHandler(TransitionEventArgs args);
         public static event OnTransitionDungeonInteriorEventHandler OnTransitionDungeonInterior;
+
+        /// <summary>
+        /// Co-op: asked per listener on dungeon entry. true = co-op mod took that listener over and will call
+        /// it itself; it isn't called here.
+        /// </summary>
+        public static Func<Delegate, TransitionEventArgs, bool> CoopDungeonHandlerFilter;
+
+        /// <summary>
+        /// Co-op: seed per listener on dungeon/building entry (0 = none). The listener runs with the RNG seeded
+        /// from it, and the RNG is restored after. Same place = same seed for every player, so whatever a mod
+        /// rolls on arrival (which lights are out, which look a person gets) matches across games.
+        /// </summary>
+        public static Func<Delegate, TransitionEventArgs, int> CoopListenerSeed;
+
+        /// <summary>
+        /// Co-op: asked before a door into a slow-building place (0 out of a building, 1 into a dungeon, 2 out of
+        /// a dungeon). true = co-op mod takes the transition and runs it a frame later, after showing a notice.
+        /// </summary>
+        public static Func<int, Action, bool> CoopDeferTransition;
+
+        public static bool CoopDefer(int kind, Action transition)
+        {
+            return CoopDeferTransition != null && CoopDeferTransition(kind, transition);
+        }
+
+        static void CoopSeededCall(Delegate listener, TransitionEventArgs args, Action<TransitionEventArgs> call)
+        {
+            int seed = CoopListenerSeed != null ? CoopListenerSeed(listener, args) : 0;
+            if (seed == 0)
+            {
+                call(args);
+                return;
+            }
+
+            UnityEngine.Random.State before = UnityEngine.Random.state;
+            UnityEngine.Random.InitState(seed);
+            try
+            {
+                call(args);
+            }
+            finally
+            {
+                UnityEngine.Random.state = before;
+            }
+        }
         protected virtual void RaiseOnTransitionDungeonInteriorEvent(StaticDoor staticDoor, DaggerfallDungeon daggerfallDungeon)
         {
             TransitionEventArgs args = new TransitionEventArgs(TransitionType.ToDungeonInterior, staticDoor, null, daggerfallDungeon);
-            if (OnTransitionDungeonInterior != null)
+            if (OnTransitionDungeonInterior == null)
+                return;
+
+            if (CoopDungeonHandlerFilter == null)
+            {
                 OnTransitionDungeonInterior(args);
+                return;
+            }
+
+            // Co-op: each listener in turn, so one can be held back and run later (see CoopChests)
+            foreach (Delegate listener in OnTransitionDungeonInterior.GetInvocationList())
+            {
+                if (CoopDungeonHandlerFilter(listener, args))
+                    continue;
+                OnTransitionDungeonInteriorEventHandler handler = (OnTransitionDungeonInteriorEventHandler)listener;
+                CoopSeededCall(listener, args, a => handler(a));
+            }
         }
 
         // OnTransitionDungeonExterior

@@ -30,6 +30,9 @@ namespace DaggerfallWorkshop.Game.UserInterface
 
         const float rubberbandFactor = 0.8f;
 
+        // Co-op: rows start this much lower (native units), clear of the party boxes (see PlayerProxySync.StatusBoxes)
+        public static float CoopTopOffset;
+
         LinkedList<TextLabel> textRows = new LinkedList<TextLabel>();
         // Text scrolls away when timer becomes negative
         float timer;
@@ -77,7 +80,7 @@ namespace DaggerfallWorkshop.Game.UserInterface
 
             // Draw text
             int count = 0;
-            float y = 4;
+            float y = 4 + CoopTopOffset;
             if (textRows.Count > 0 && timer < 0)
                 y += (textRows.First.Value.TextHeight + textSpacing) * timer / popDelay;
             int maxCount = (textRows.Count > maxRows) ? maxRows : textRows.Count;

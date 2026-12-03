@@ -68,6 +68,14 @@ namespace DaggerfallWorkshop.Game
             if (!playerEnterExit)
                 return;
 
+            // Co-op: Purgatory is outside the world. Its light mustn't follow the clock, or the dungeon the game
+            // still thinks the player is in (pitch black at DungeonAmbientLightScale 0)
+            if (CoopMod.CoopSpawnRedirect.InPurgatory)
+            {
+                targetAmbientLight = CoopMod.CoopPurgatoryRoom.Ambient;
+                return;
+            }
+
             if (!playerEnterExit.IsPlayerInside && !playerEnterExit.IsPlayerInsideDungeon)
             {
                 targetAmbientLight = CalcDaytimeAmbientLight();

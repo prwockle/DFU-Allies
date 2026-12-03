@@ -41,6 +41,9 @@ namespace DaggerfallWorkshop
     [RequireComponent(typeof(MeshRenderer))]
     public class DaggerfallMobileUnit : MobileUnit
     {
+        // Co-op: horizontal sprite stretch (1 = as drawn); some player creatures look squeezed
+        [System.NonSerialized] public float CoopWidthScale = 1f;
+
         const int numberOrientations = 8;
         const float anglePerOrientation = 360f / numberOrientations;
 
@@ -69,6 +72,25 @@ namespace DaggerfallWorkshop
         public int CurrentFrame
         {
             get { return currentFrame; }
+        }
+
+        /// <summary>
+        /// Co-op: progress of an attack animation through its frame sequence
+        /// (index of the next entry it will step to).
+        /// </summary>
+        public int CoopAnimStep
+        {
+            get { return frameIterator; }
+        }
+
+        /// <summary>
+        /// Co-op: draw the current frame immediately. Normally a new state's first frame only appears on the
+        /// next animation tick, which never comes if the animation is then frozen.
+        /// </summary>
+        public void CoopRefreshFrame()
+        {
+            if (summary.IsSetup && lastOrientation >= 0)
+                OrientEnemy(lastOrientation);
         }
 
         public override int FrameSpeedDivisor
@@ -312,11 +334,28 @@ namespace DaggerfallWorkshop
         /// <summary>
         /// Updates enemy orientation based on angle between enemy and camera.
         /// </summary>
+        /// <summary>
+        /// Co-op: when 0 or more, always show this facing instead of computing it from the camera position
+        /// (a player's own skin, which contains the camera).
+        /// </summary>
+        public int CoopFixedOrientation = -1;
+
         private void UpdateOrientation()
         {
             Transform parent = transform.parent;
             if (parent == null)
                 return;
+
+            // Co-op: a mod enemy whose animation setup failed has no table; that spammed the log every frame
+            if (summary.StateAnims == null)
+                return;
+
+            if (CoopFixedOrientation >= 0)
+            {
+                if (lastOrientation != CoopFixedOrientation)
+                    OrientEnemy(CoopFixedOrientation);
+                return;
+            }
 
             // Get direction normal to camera, ignore y axis
             Vector3 dir = Vector3.Normalize(
@@ -410,8 +449,8 @@ namespace DaggerfallWorkshop
                 transform.localPosition = Vector3.zero;
             }
 
-            // Set mesh scale for this state
-            transform.localScale = new Vector3(size.x, size.y, 1);
+            // Set mesh scale for this state (Co-op: widened or narrowed by CoopWidthScale)
+            transform.localScale = new Vector3(size.x * CoopWidthScale, size.y, 1);
 
             // Check if orientation flip needed
             bool flip = summary.StateAnims[orientation].FlipLeftRight;
@@ -646,6 +685,12 @@ namespace DaggerfallWorkshop
         /// <param name="archive">Texture archive index derived from type and gender.</param>
         private void CacheRecordSizesAndFrames(DaggerfallUnity dfUnity, int archive)
         {
+            // Co-op: a unit that is set to another creature (a player's skin) must not keep the last one's sizes
+            // when this archive has no file of its own (imported-only creatures like the boar): sizes would then
+            // come from the old creature and squeeze or stretch the new one
+            summary.RecordSizes = null;
+            summary.RecordFrames = null;
+
             // Open texture file
             string path = Path.Combine(dfUnity.Arena2Path, TextureFile.IndexToFileName(archive));
             TextureFile textureFile = new TextureFile();

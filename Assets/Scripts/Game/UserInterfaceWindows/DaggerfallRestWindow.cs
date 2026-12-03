@@ -219,7 +219,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                     preventedRestMessage = TextManager.Instance.GetLocalizedText("youNeverAwaken");
                     EndRest();
                 }
-                else if ((currentRestMode == RestModes.FullRest) && IsPlayerFullyHealed())
+                else if ((currentRestMode == RestModes.FullRest) && FullRestDone())
                     EndRest();
                 else if ((currentRestMode != RestModes.FullRest) && hoursRemaining < 1)
                     EndRest();
@@ -239,6 +239,10 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             // Draw large HUD if enabled
             if (hud != null && hud.LargeHUD.Enabled)
                 hud.LargeHUD.Draw();
+
+            // Co-op: the party rest view goes over everything this window drew
+            if (CoopDrawOver != null)
+                CoopDrawOver();
         }
 
         public override void OnPush()
@@ -272,6 +276,8 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         {
             base.OnPop();
             ignoreAllocatedBed = false;
+            if (CoopOnRestEnd != null)
+                CoopOnRestEnd();
             GameManager.OnEncounter -= GameManager_OnEncounter;
 
             DaggerfallInterior interior = GameManager.Instance.PlayerEnterExit.Interior;
@@ -375,6 +381,10 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 
                 // Progress world time and tick quest machine
                 // This could cause enemies to be spawned
+                // Co-op: other players rest through this time too
+                if (CoopOnRestTick != null)
+                    CoopOnRestTick(false);
+
                 DaggerfallUnity.WorldTime.Now.RaiseTime(minutesPerTick * 60);
                 Questing.QuestMachine.Instance.Tick();
 
@@ -421,7 +431,8 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             }
             else if (currentRestMode == RestModes.FullRest)
             {
-                if (TickVitals())
+                TickVitals();
+                if (FullRestDone())
                     finished = true;
             }
             else if (currentRestMode == RestModes.Loiter)
@@ -455,6 +466,10 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             const int finishedLoiteringTextId = 349;
 
             endedRest = true;
+
+            // Co-op: tell the others the rest is over
+            if (CoopOnRestEnd != null)
+                CoopOnRestEnd();
 
             if (enemyBrokeRest)
             {
@@ -508,6 +523,10 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 
         bool TickVitals()
         {
+            // Co-op: others get this hour's recovery too
+            if (CoopOnRestTick != null)
+                CoopOnRestTick(true);
+
             int healthRecoveryRate = FormulaHelper.CalculateHealthRecoveryRate(playerEntity);
             int fatigueRecoveryRate = FormulaHelper.CalculateFatigueRecoveryRate(playerEntity.MaxFatigue);
             int spellPointRecoveryRate = FormulaHelper.CalculateSpellPointRecoveryRate(playerEntity);
@@ -534,6 +553,21 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             }
 
             return false;
+        }
+
+        // Co-op: rest until healed ends once this player is healed, unless the party is being waited for
+        bool FullRestDone()
+        {
+            return IsPlayerFullyHealed() && !(CoopKeepResting != null && CoopKeepResting());
+        }
+
+        /// <summary>
+        /// Co-op: end the current rest, like the STOP button.
+        /// </summary>
+        public void CoopStopRest()
+        {
+            if (currentRestMode != RestModes.Selection && !endedRest && uiManager.TopWindow == this)
+                EndRest();
         }
 
         /// <summary>
@@ -627,12 +661,18 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 
         void DoRestUntilHealed(bool alreadyWarned)
         {
-            if (CanRest(alreadyWarned))
+            if (!CanRest(alreadyWarned))
+                return;
+
+            System.Action begin = () =>
             {
                 waitTimer = Time.realtimeSinceStartup;
                 currentRestMode = RestModes.FullRest;
                 MoveToBed();
-            }
+            };
+
+            if (!TimeAdvanceGate.TryIntercept(TimeAdvanceGate.Kind.RestUntilHealed, 0, 0, begin))
+                begin();
         }
 
         #endregion
@@ -707,6 +747,10 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 
         private void StopButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
+            // Co-op: counter is under the party rest view, which has its own button
+            if (CoopCoversRest != null && CoopCoversRest())
+                return;
+
             EndRest();
             DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
         }
@@ -756,10 +800,19 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 return;
             }
 
-            hoursRemaining = time;
-            waitTimer = Time.realtimeSinceStartup;
-            currentRestMode = RestModes.TimedRest;
-            MoveToBed();
+            System.Action begin = () =>
+            {
+                hoursRemaining = time;
+                waitTimer = Time.realtimeSinceStartup;
+                currentRestMode = RestModes.TimedRest;
+                MoveToBed();
+            };
+
+            // Zero hours ends immediately, so there's nothing to ask about
+            if (time > 0 && TimeAdvanceGate.TryIntercept(TimeAdvanceGate.Kind.Rest, time, 0, begin))
+                return;
+
+            begin();
         }
 
         private void LoiterPrompt_OnGotUserInput(DaggerfallInputMessageBox sender, string input)
@@ -783,10 +836,18 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 return;
             }
 
-            hoursRemaining = time;
-            waitTimer = Time.realtimeSinceStartup;
-            currentRestMode = RestModes.Loiter;
-            playerEntity.IsLoitering = true;
+            System.Action begin = () =>
+            {
+                hoursRemaining = time;
+                waitTimer = Time.realtimeSinceStartup;
+                currentRestMode = RestModes.Loiter;
+                playerEntity.IsLoitering = true;
+            };
+
+            if (time > 0 && TimeAdvanceGate.TryIntercept(TimeAdvanceGate.Kind.Rest, time, 1, begin))
+                return;
+
+            begin();
         }
 
 
@@ -797,6 +858,23 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 
         // OnSleepTick - does not fire while loitering
         public delegate void OnOnSleepTickEventHandler();
+        // Co-op: called on each rest clock step (false), and again with true when an hour's recovery is handed out
+        public static System.Action<bool> CoopOnRestTick;
+
+        // Co-op: asked when a rest until healed would end because this player is healed. true keeps it going
+        // (party rest lasts until everyone is healed).
+        public static System.Func<bool> CoopKeepResting;
+
+        // Co-op: called when a rest ends, however it ends
+        public static System.Action CoopOnRestEnd;
+
+        // Co-op: true while something covers this window's counter, so its STOP button can't be seen (or
+        // clicked by accident)
+        public static System.Func<bool> CoopCoversRest;
+
+        // Co-op: called at the end of this window's Draw, to cover it with the party rest view
+        public static System.Action CoopDrawOver;
+
         public static event OnOnSleepTickEventHandler OnSleepTick;
         void RaiseOnSleepTickEvent()
         {

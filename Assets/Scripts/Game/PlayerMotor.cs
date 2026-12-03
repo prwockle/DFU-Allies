@@ -88,6 +88,9 @@ namespace DaggerfallWorkshop.Game
 
         #endregion
 
+        // Co-op: while true, no climbing or rappelling
+        public static System.Func<bool> CoopNoClimbing;
+
         #region Properties
 
         public bool IsGrounded
@@ -309,7 +312,8 @@ namespace DaggerfallWorkshop.Game
             playerScanner.SetHitSomethingInFront();
 
             // Can only engage climbing/rappel mode when on foot
-            if (GameManager.Instance.TransportManager.IsOnFoot)
+            // (Co-op: and not while CoopNoClimbing says so - familiars have no hands)
+            if (GameManager.Instance.TransportManager.IsOnFoot && (CoopNoClimbing == null || !CoopNoClimbing()))
             {
                 // Check if should hang
                 //hangingMotor.HangingChecks();

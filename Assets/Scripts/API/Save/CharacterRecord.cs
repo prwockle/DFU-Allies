@@ -332,7 +332,8 @@ namespace DaggerfallConnect.Save
             DaggerfallSkills skills = new DaggerfallSkills();
             skillUses = new Int16[DaggerfallSkills.Count];
 
-            for (int i = 0; i < DaggerfallSkills.Count; i++)
+            const int classicSkillCount = 35;   // Co-op: 36th skill (Leadership) missing from classic saves
+            for (int i = 0; i < classicSkillCount; i++)
             {
                 Int16 skillValue = reader.ReadInt16();
                 Int16 skillCounterValue = reader.ReadInt16();

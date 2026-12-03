@@ -536,6 +536,13 @@ namespace DaggerfallWorkshop.Game
 
         void ProcessMessages()
         {
+            // Co-op: familiars have no inventory, character sheet, journal, spells, map or bed
+            if (CoopMod.CoopFamiliar.BlocksMessage(uiManager.PeekMessage()))
+            {
+                uiManager.GetMessage();
+                return;
+            }
+
             RacialOverrideEffect racialOverride = null;
             switch (uiManager.GetMessage())
             {
@@ -631,6 +638,12 @@ namespace DaggerfallWorkshop.Game
                     }
                     break;
                 case DaggerfallUIMessages.dfuiOpenAutomap:
+                    // Co-op: some places have no map (Purgatory)
+                    if (CoopMod.CoopSpawnRedirect.InPurgatory)
+                    {
+                        AddHUDText("There is no map of this place.");
+                        break;
+                    }
                     if (GameManager.Instance.IsPlayerInside) // open automap only if player is in interior or dungeon - TODO: location automap for exterior locations
                     {
                         GameManager.Instance.PauseGame(true);

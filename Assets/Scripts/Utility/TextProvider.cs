@@ -481,6 +481,8 @@ namespace DaggerfallWorkshop.Utility
                     return TextManager.Instance.GetLocalizedText("archery");
                 case DFCareer.Skills.CriticalStrike:
                     return TextManager.Instance.GetLocalizedText("criticalStrike");
+                case DFCareer.Skills.Leadership:
+                    return "Leadership";
                 default:
                     return string.Empty;
             }

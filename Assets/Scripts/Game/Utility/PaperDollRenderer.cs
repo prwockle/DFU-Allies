@@ -138,6 +138,9 @@ namespace DaggerfallWorkshop.Game.Utility
         /// </summary>
         /// <param name="layers">Flags controlling which layers of paper doll to draw.</param>
         /// <param name="playerEntity">Player entity to use for paper doll construction. Use null for live player entity.</param>
+        // Co-op: if this returns a picture, the paper doll is that picture only (no body, no items)
+        public static System.Func<Texture2D> CoopPaperDollFigure;
+
         public void Refresh(LayerFlags layers = LayerFlags.All, PlayerEntity playerEntity = null)
         {
             // Clear current item layout
@@ -161,6 +164,16 @@ namespace DaggerfallWorkshop.Game.Utility
 
             // Clear render target
             GL.Clear(true, true, Color.clear);
+
+            // Co-op: non-humans (familiars) shown as what they are instead
+            Texture2D coopFigure = CoopPaperDollFigure != null ? CoopPaperDollFigure() : null;
+            if (coopFigure != null)
+            {
+                float fit = Mathf.Min(target.width * 0.9f / coopFigure.width, target.height * 0.9f / coopFigure.height);
+                float w = coopFigure.width * fit, h = coopFigure.height * fit;
+                Graphics.DrawTexture(new Rect((target.width - w) / 2f, target.height * 0.95f - h, w, h), coopFigure);
+                suppressBody = true;
+            }
 
             if (!suppressBody)
             {

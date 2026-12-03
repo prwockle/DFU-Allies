@@ -1,0 +1,31 @@
+{
+    "Version": "1.0",
+    "Sections": [
+        {
+            "Name": "Guards",
+            "Description": "",
+            "IsAdvanced": false,
+            "Keys": [
+                {
+                    "Min": 1,
+                    "Max": 10,
+                    "Value": 3,
+                    "Name": "MostAtOnce",
+                    "Description": "Most guards that join a fight at once",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.SliderIntKey"
+                },
+                {
+                    "Min": 8,
+                    "Max": 60,
+                    "Value": 24,
+                    "Name": "Reach",
+                    "Description": "How close a guard must be to the enemy to step in, in metres",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.SliderIntKey"
+                }
+            ],
+            "$version": "v1"
+        }
+    ]
+}

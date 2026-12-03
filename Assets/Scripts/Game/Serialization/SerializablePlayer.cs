@@ -350,6 +350,15 @@ namespace DaggerfallWorkshop.Game.Serialization
                 entity.EstimateStartingLevelUpSkillSum();
             if (entity.SkillUses == null)
                 entity.SkillUses = new short[DaggerfallSkills.Count];
+            else if (entity.SkillUses.Length < DaggerfallSkills.Count)
+            {
+                // Co-op: save from before the 36th skill (Leadership)
+                short[] uses = entity.SkillUses;
+                System.Array.Resize(ref uses, DaggerfallSkills.Count);
+                entity.SkillUses = uses;
+            }
+            if (entity.Skills.GetPermanentSkillValue(DaggerfallConnect.DFCareer.Skills.Leadership) <= 0)
+                entity.Skills.SetPermanentSkillValue(DaggerfallConnect.DFCareer.Skills.Leadership, 5);
 
             // Initialize body part armor values to 100 (no armor)
             for (int i = 0; i < entity.ArmorValues.Length; i++)

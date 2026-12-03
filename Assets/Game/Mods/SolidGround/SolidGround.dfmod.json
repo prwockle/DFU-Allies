@@ -1,0 +1,15 @@
+{
+    "ModTitle": "Solid Ground",
+    "ModVersion": "1.0",
+    "ModAuthor": "prwockle",
+    "ContactInfo": "https://github.com/prwockle/DFU-Allies",
+    "DFUnity_Version": "1.1.1",
+    "ModDescription": "Puts you back on top of the ground if you fall through it. Outdoors, Daggerfall Unity can finish building the terrain after you arrive, and walking uphill into an unbuilt tile or arriving by fast travel can drop you into the void. This mod checks a few times a second and puts you back on the surface, without fall damage.",
+    "GUID": "ad74ff20-3f4e-4f1a-a125-51456575f9f3",
+    "Files": [
+        "Assets/Game/Mods/SolidGround/SolidGround.dfmod.json",
+        "Assets/Game/Mods/SolidGround/modsettings.json",
+        "Assets/Game/Mods/SolidGround/Scripts/SolidGroundMod.cs"
+    ],
+    "Dependencies": []
+}

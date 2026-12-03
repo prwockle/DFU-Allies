@@ -124,8 +124,14 @@ namespace DaggerfallWorkshop.Game.Entity
         /// <param name="bloodPosition">Blood splash position.</param>
         public void DamageHealthFromSource(IEntityEffect sourceEffect, int amount, bool showBlood, Vector3 bloodPosition)
         {
+            // Co-op: host dial for player damage dealt
+            if (CoopScaleSpellDamage != null)
+                amount = CoopScaleSpellDamage(sourceEffect, this, amount);
             DamageHealthFromSource(sourceEffect.Caster, amount, showBlood, bloodPosition);
         }
+
+        // Co-op: rescales spell damage before it's dealt
+        public static System.Func<IEntityEffect, DaggerfallEntityBehaviour, int, int> CoopScaleSpellDamage;
 
         /// <summary>
         /// Cause spell point damage to entity with additional logic.

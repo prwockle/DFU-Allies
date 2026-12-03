@@ -153,10 +153,30 @@ namespace DaggerfallWorkshop.Game.Entity
         }
 
         /// <summary>
+        /// Co-op: if set, consulted first by every SetHealth() on an enemy. See CoopEnemySync.
+        /// Arguments: entity, requested health, restoreMode flag.
+        /// </summary>
+        public static System.Func<EnemyEntity, int, bool, bool> CoopSetHealthOverride;
+
+        /// <summary>
+        /// Co-op: sets health directly, without the death event or other side effects.
+        /// Used to match an enemy to its controlling game.
+        /// </summary>
+        public void CoopSetHealthSilently(int amount)
+        {
+            currentHealth = Mathf.Clamp(amount, 0, MaxHealth);
+        }
+
+        /// <summary>
         /// Custom handling of SetHealth() for enemies to support soul trap.
         /// </summary>
         public override int SetHealth(int amount, bool restoreMode = false)
         {
+            // Co-op: enemies controlled by another player's game take health from that game.
+            // Handler returns true when it handled the change.
+            if (CoopSetHealthOverride != null && CoopSetHealthOverride(this, amount, restoreMode))
+                return currentHealth;
+
             // Just do base if no soul trap active
             if (!SoulTrapActive)
                 return base.SetHealth(amount, restoreMode);

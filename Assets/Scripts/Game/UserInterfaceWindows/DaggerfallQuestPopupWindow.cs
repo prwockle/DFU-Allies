@@ -134,6 +134,7 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 sender.CloseWindow();
                 ShowQuestPopupMessage(offeredQuest, (int)QuestMachine.QuestMessages.AcceptQuest);
                 QuestMachine.Instance.StartQuest(offeredQuest);
+                CoopMod.CoopQuestSync.ShareAcceptedQuest(offeredQuest);
             }
             else
             {

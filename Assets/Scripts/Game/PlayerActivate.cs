@@ -306,7 +306,8 @@ namespace DaggerfallWorkshop.Game
                 else
                 {
                     // Ray from camera crosshair position
-                    ray = new Ray(mainCamera.transform.position, mainCamera.transform.forward);
+                    // (Co-op: over the shoulder the middle of the picture is the aim, see CoopAim)
+                    ray = new Ray(mainCamera.transform.position, CoopMod.CoopAim.Forward(mainCamera));
                 }
 
                 // Test ray against scene
@@ -634,7 +635,8 @@ namespace DaggerfallWorkshop.Game
                 else if (door.doorType == DoorTypes.Building && playerEnterExit.IsPlayerInside)
                 {
                     // Hit door while inside, transition outside
-                    playerEnterExit.TransitionExterior(true);
+                    if (!PlayerEnterExit.CoopDefer(0, () => playerEnterExit.TransitionExterior(true)))
+                        playerEnterExit.TransitionExterior(true);
                     return;
                 }
                 else if (door.doorType == DoorTypes.DungeonEntrance && !playerEnterExit.IsPlayerInside)
@@ -642,7 +644,8 @@ namespace DaggerfallWorkshop.Game
                     if (playerGPS)
                     {
                         // Hit dungeon door while outside, transition inside
-                        playerEnterExit.TransitionDungeonInterior(doorOwner, door, playerGPS.CurrentLocation, true);
+                        if (!PlayerEnterExit.CoopDefer(1, () => playerEnterExit.TransitionDungeonInterior(doorOwner, door, playerGPS.CurrentLocation, true)))
+                            playerEnterExit.TransitionDungeonInterior(doorOwner, door, playerGPS.CurrentLocation, true);
                         return;
                     }
                 }
@@ -660,7 +663,8 @@ namespace DaggerfallWorkshop.Game
                     }
                     else
                     {
-                        playerEnterExit.TransitionDungeonExterior(true);
+                        if (!PlayerEnterExit.CoopDefer(2, () => playerEnterExit.TransitionDungeonExterior(true)))
+                            playerEnterExit.TransitionDungeonExterior(true);
                     }
                 }
             }
@@ -680,6 +684,9 @@ namespace DaggerfallWorkshop.Game
             return GetBuildingLockValue(buildingSummary.Quality);
         }
 
+        // Co-op: true when the player may simply unlock this door
+        public static System.Func<DaggerfallActionDoor, bool> CoopHasKeys;
+
         void ActivateActionDoor(RaycastHit hit, DaggerfallActionDoor actionDoor)
         {
             // Check if close enough to activate
@@ -694,6 +701,16 @@ namespace DaggerfallWorkshop.Game
                 return;
             if (HandleOpenEffect(actionDoor))
                 return;
+
+            // Co-op: a resident of the place has its keys (possessed dungeon dweller - see CoopFamiliar.Possession).
+            // Not for magically held doors.
+            if (actionDoor.IsLocked && !actionDoor.IsOpen && !actionDoor.IsMagicallyHeld
+                && CoopHasKeys != null && CoopHasKeys(actionDoor))
+            {
+                actionDoor.CurrentLockValue = 0;
+                actionDoor.ToggleDoor(true);
+                return;
+            }
 
             if (currentMode == PlayerActivateModes.Steal && actionDoor.IsLocked && !actionDoor.IsOpen)
             {
@@ -1134,7 +1151,8 @@ namespace DaggerfallWorkshop.Game
         {
             if (messageBoxButton == DaggerfallMessageBox.MessageBoxButtons.No)
             {
-                playerEnterExit.TransitionDungeonExterior(true);
+                if (!PlayerEnterExit.CoopDefer(2, () => playerEnterExit.TransitionDungeonExterior(true)))
+                    playerEnterExit.TransitionDungeonExterior(true);
             }
             else
             {
@@ -1624,7 +1642,7 @@ namespace DaggerfallWorkshop.Game
             {
                 if (Dice100.FailedRoll(33))
                 {
-                    int pinchedGoldPieces = Random.Range(0, 6) + 1;
+                    int pinchedGoldPieces = Formulas.FormulaHelper.CoopGold(Random.Range(0, 6) + 1);
                     player.GoldPieces += pinchedGoldPieces;
                     string gotGold;
                     if (pinchedGoldPieces == 1)

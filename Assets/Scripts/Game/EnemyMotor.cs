@@ -88,6 +88,7 @@ namespace DaggerfallWorkshop.Game
 
         public bool IsLevitating { get; set; }      // Is this enemy levitating
         public bool IsHostile { get; set; }         // Is this enemy hostile to the player
+        public bool CoopPuppet { get; set; }        // Co-op: driven by another player's game (see CoopEnemy)
         public float KnockbackSpeed { get; set; }   // While non-zero, this enemy will be knocked back at this speed
         public Vector3 KnockbackDirection { get; set; } // Direction to travel while being knocked back
         public bool Bashing { get; private set; }   // Is this enemy bashing a door
@@ -154,7 +155,8 @@ namespace DaggerfallWorkshop.Game
 
         void FixedUpdate()
         {
-            if (GameManager.Instance.DisableAI)
+            // Co-op: puppets are moved by the controlling game, not their own AI
+            if (GameManager.Instance.DisableAI || CoopPuppet)
                 return;
 
             flies = CanFly();

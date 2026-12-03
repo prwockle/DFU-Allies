@@ -1,0 +1,22 @@
+{
+    "Version": "1.0",
+    "Sections": [
+        {
+            "Name": "Look",
+            "Description": "",
+            "IsAdvanced": false,
+            "Keys": [
+                {
+                    "Min": 0.0,
+                    "Max": 0.5,
+                    "Value": 0.07,
+                    "Name": "Darkest",
+                    "Description": "How bright rain and snow stay on the darkest night (0 = invisible, 1 = as in the stock game)",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.SliderFloatKey"
+                }
+            ],
+            "$version": "v1"
+        }
+    ]
+}

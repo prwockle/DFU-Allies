@@ -358,6 +358,12 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                     characterDocument.isCustom = true;
                     SetCustomClassWindow();
                 }
+                else if (CoopMod.CoopClasses.IsExtra(createCharClassSelectWindow.SelectedClass))
+                {
+                    // Co-op: mod class, built like a custom class (see CoopClasses)
+                    CoopMod.CoopClasses.Apply(characterDocument, createCharClassSelectWindow.SelectedClass, createCharClassSelectWindow.ClassList);
+                    SetChooseBioWindow();
+                }
                 else
                 {
                     characterDocument.career = createCharClassSelectWindow.SelectedClass;
@@ -581,12 +587,21 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 
         #region Game Startup Methods
 
+        // Co-op: given the new game's cinematics, returns true when it will play them itself later
+        public static System.Func<string[], bool> CoopDeferCinematics;
+
         void StartNewGame()
         {
             // Assign character document to player entity
             startGameBehaviour.CharacterDocument = characterDocument;
 
-            if (DaggerfallUI.Instance.enableVideos)
+            // Co-op: cinematics can be deferred (they play once the player actually sets off)
+            if (DaggerfallUI.Instance.enableVideos && CoopDeferCinematics != null
+                && CoopDeferCinematics(new string[] { newGameCinematic1, newGameCinematic2, newGameCinematic3 }))
+            {
+                TriggerGame();
+            }
+            else if (DaggerfallUI.Instance.enableVideos)
             {
                 // Create cinematics
                 DaggerfallVidPlayerWindow cinematic1 = (DaggerfallVidPlayerWindow)UIWindowFactory.GetInstanceWithArgs(UIWindowType.VidPlayer, new object[] { uiManager, newGameCinematic1 });

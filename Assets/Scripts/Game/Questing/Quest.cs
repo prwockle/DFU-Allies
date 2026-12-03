@@ -772,9 +772,16 @@ namespace DaggerfallWorkshop.Game.Questing
         /// <param name="immediate">Break quest execution at point of popup to display it immediately.</param>
         /// <param name="oncePerQuest">Only allow message ID to be presented once for this quest. Caller must opt-in for this restriction to apply.</param>
         /// <returns>MessageBox. Will be top of display stack for chunked messages. Always null after using immediate flag.</returns>
+        // Co-op: message ids this quest must not show (e.g. Privateer's Hold opening text for a character who
+        // starts elsewhere). Not saved; only matters at quest start.
+        public readonly HashSet<int> CoopSuppressedPopups = new HashSet<int>();
+
         public DaggerfallMessageBox ShowMessagePopup(int id, bool immediate = false, bool oncePerQuest = false)
         {
             const int chunkSize = 22;
+
+            if (CoopSuppressedPopups.Contains(id))
+                return null;
 
             // Get message resource
             Message message = GetMessage(id);

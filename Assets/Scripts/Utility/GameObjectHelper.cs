@@ -378,6 +378,9 @@ namespace DaggerfallWorkshop.Utility
             {
                 //go = GameObject.Instantiate(prefab);
                 go = UnityEditor.PrefabUtility.InstantiatePrefab(prefab as GameObject) as GameObject;
+                // A prefab that came out of a mod's bundle is not a project asset and cannot be linked
+                if (go == null)
+                    go = GameObject.Instantiate(prefab);
                 if (!string.IsNullOrEmpty(name)) go.name = name;
                 if (parent != null) go.transform.parent = parent;
                 go.transform.position = position;

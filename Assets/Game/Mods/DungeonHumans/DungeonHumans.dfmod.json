@@ -1,0 +1,15 @@
+{
+    "ModTitle": "Dungeon Humans",
+    "ModVersion": "1.0",
+    "ModAuthor": "prwockle",
+    "ContactInfo": "https://github.com/prwockle/DFU-Allies",
+    "DFUnity_Version": "1.1.1",
+    "ModDescription": "Human enemies in dungeons see by light, and wander. They notice you only when you are lit (torch, lamp, candle, light spell); in the dark nobody sees anybody until they touch. With nothing to chase they rest, walk a corridor or through a door, and rest again, staying near where they started. Monsters are unchanged.",
+    "GUID": "7675d1fd-eda5-4fb8-ba9b-2269844eea4b",
+    "Files": [
+        "Assets/Game/Mods/DungeonHumans/DungeonHumans.dfmod.json",
+        "Assets/Game/Mods/DungeonHumans/modsettings.json",
+        "Assets/Game/Mods/DungeonHumans/Scripts/DungeonHumansMod.cs"
+    ],
+    "Dependencies": []
+}

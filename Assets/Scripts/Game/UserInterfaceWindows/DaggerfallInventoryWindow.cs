@@ -24,6 +24,9 @@ using DaggerfallWorkshop.Game.Banking;
 using System.Linq;
 using DaggerfallConnect;
 using DaggerfallWorkshop.Game.Formulas;
+using CoopMod;
+using DaggerfallWorkshop.Game.Serialization;
+using DaggerfallConnect.Save;
 
 namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 {
@@ -693,8 +696,8 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 droppedItems.TransferAll(lootTarget.Items);
             }
 
-            // Generate serializable loot pile in world for dropped items
-            if (droppedItems.Count > 0)
+            // Not in a co-op session: drop the classic way, there is nobody to send the pile to
+            if (droppedItems.Count > 0 && (CoopMod.CoopWorldState.Instance == null || !Mirror.NetworkClient.isConnected))
             {
                 DaggerfallLoot droppedLootContainer;
                 if (dropIconTexture > -1)
@@ -714,6 +717,34 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 }
             }
 
+            // Generate serializable loot pile in world for dropped items
+            if (droppedItems.Count > 0)
+            {
+                int finalIconArchive;
+                int finalIconRecord;
+                if (dropIconTexture > -1)
+                {
+                    finalIconArchive = dropIconArchive;
+                    finalIconRecord = DaggerfallLootDataTables.dropIconIdxs[dropIconArchive][dropIconTexture];
+                }
+                else
+                {
+                    finalIconArchive = DaggerfallLootDataTables.randomTreasureArchive;
+                    int iconIndex = UnityEngine.Random.Range(0, DaggerfallLootDataTables.randomTreasureIconIndices.Length);
+                    finalIconRecord = DaggerfallLootDataTables.randomTreasureIconIndices[iconIndex];
+                }
+
+                Vector3 dropPosition = GameManager.Instance.PlayerMotor.FindGroundPosition();
+                if (lootTarget != null)
+                {
+                    dropPosition = new Vector3(lootTarget.transform.position.x, dropPosition.y, lootTarget.transform.position.z);
+                }
+
+                string itemsJson = SaveLoadManager.Serialize(typeof(ItemData_v1[]), droppedItems.SerializeItems());
+                CoopMod.CoopWorldState.Instance.CmdRequestDropLoot(itemsJson, dropPosition, finalIconArchive, finalIconRecord, CoopMod.CoopEnemySync.ComputeAreaKey());
+
+                droppedItems.Clear();
+            }
             // Clear any loot target on exit
             if (lootTarget != null)
             {
@@ -1552,6 +1583,12 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 return;
 
             DaggerfallUnityItem item = stackFrom.SplitStack(stackItem, count);
+
+            // Co-op: taking part of a stack leaves the original item in the pile with a lower count.
+            // Others know that item by UID, so tell them how many were taken.
+            if (item != null && item != stackItem && stackFrom == remoteItems && lootTarget != null && lootTarget.customDrop)
+                CoopMod.CoopWorldState.Instance?.RequestLootStackTake(lootTarget.LoadID, stackItem.UID, count);
+
             if (item != null)
                 DoTransferItem(item, stackFrom, stackTo, stackEquip);
             else
@@ -1563,6 +1600,10 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             // When transferring gold to player simply add to player's gold count
             if (item.IsOfTemplate(ItemGroups.Currency, (int)Currency.Gold_pieces) && PlayerEntity.Items == to)
             {
+                // Co-op: gold never reaches the transfer below; report it leaving the pile here
+                if (from == remoteItems && lootTarget != null && lootTarget.customDrop)
+                    CoopMod.CoopWorldState.Instance?.CmdRequestLootPickup(lootTarget.LoadID, item.UID);
+
                 playerEntity.GoldPieces += item.stackCount;
                 from.RemoveItem(item);
                 Refresh(false);
@@ -1576,7 +1617,25 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             if (item.IsQuestItem)
                 order = ItemCollection.AddPosition.Front;
 
-            to.Transfer(item, from, order);
+            if (from == remoteItems && lootTarget != null && lootTarget.customDrop)
+            {
+                // Tell everyone which item left the pile, using the UID they all know it by
+                CoopMod.CoopWorldState.Instance?.CmdRequestLootPickup(lootTarget.LoadID, item.UID);
+
+                // That UID came from the game of whoever dropped it and can clash with an item this player
+                // already has, so the item gets a new one from this game before it changes hands
+                from.RemoveItem(item);
+                do
+                {
+                    item.AssignNewUID();
+                }
+                while (to.Contains(item.UID));
+                to.AddItem(item, order);
+            }
+            else
+            {
+                to.Transfer(item, from, order);
+            }
             if (equip)
                 EquipItem(item);
             Refresh(false);

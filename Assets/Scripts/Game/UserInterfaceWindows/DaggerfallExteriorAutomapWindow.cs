@@ -924,6 +924,25 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             if (!gameobjectExteriorAutomap)
             {
                 gameobjectExteriorAutomap = GameObject.Find("Automap/ExteriorAutomap");
+
+                // Co-op: Find only sees active objects, and this one disables itself whenever the player goes indoors.
+                // Co-op players get put outdoors without the "left the building" event that re-enables it (leaving
+                // Purgatory, following another player), so look it up directly and enable it.
+                if (gameobjectExteriorAutomap == null)
+                {
+                    // (ExteriorAutomap.instance can't be relied on here: it also only finds active objects)
+                    foreach (ExteriorAutomap found in Resources.FindObjectsOfTypeAll<ExteriorAutomap>())
+                    {
+                        if (found != null && found.gameObject.scene.IsValid())
+                        {
+                            gameobjectExteriorAutomap = found.gameObject;
+                            if (!GameManager.Instance.IsPlayerInside)
+                                gameobjectExteriorAutomap.SetActive(true);
+                            break;
+                        }
+                    }
+                }
+
                 if (gameobjectExteriorAutomap == null)
                 {
                     DaggerfallUnity.LogMessage("GameObject \"Automap/ExteriorAutomap\" missing! Create a GameObject called \"Automap\" in root of hierarchy and add a GameObject \"ExteriorAutomap\" to it, to this add script Game/ExteriorAutomap!\"", true);                

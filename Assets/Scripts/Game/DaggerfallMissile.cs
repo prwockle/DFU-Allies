@@ -171,6 +171,25 @@ namespace DaggerfallWorkshop.Game
             get { return targetEntities.ToArray(); }
         }
 
+        /// <summary>
+        /// Co-op: raised when a real missile launches, with start position and direction.
+        /// </summary>
+        public static System.Action<DaggerfallMissile, Vector3, Vector3> CoopOnLaunched;
+
+        /// <summary>
+        /// Co-op: visual copy of a missile flying in another player's game.
+        /// Looks and lands the same but never hurts or affects anything here.
+        /// </summary>
+        public bool CoopCosmetic { get; set; }
+
+        // Co-op: reports where a player's arrow landed after missing, and its flight direction
+        public static System.Action<Vector3, Vector3> CoopOnArrowLanded;
+
+        /// <summary>
+        /// Co-op: colliders under this transform never stop this missile (the shooter's stand-in).
+        /// </summary>
+        public Transform CoopIgnoreRoot { get; set; }
+
         public Vector3 CustomAimPosition { get; set; }
 
         public Vector3 CustomAimDirection { get; set; }
@@ -215,6 +234,12 @@ namespace DaggerfallWorkshop.Game
                 {
                     UseSpellBillboardAnims();
                 }
+            }
+            else if (CoopCosmetic && !isArrow &&
+                (targetType == TargetTypes.SingleTargetAtRange || targetType == TargetTypes.AreaAtRange))
+            {
+                // Co-op: no payload to read the look from; element and target type set directly
+                UseSpellBillboardAnims();
             }
 
             // Setup senses
@@ -305,7 +330,7 @@ namespace DaggerfallWorkshop.Game
                 {
                     PlayImpactSound();
                     RaiseOnCompleteEvent();
-                    if (!isArrow)
+                    if (!isArrow && !CoopCosmetic)
                         AssignPayloadToTargets();
                     impactAssigned = true;
                 }
@@ -337,6 +362,10 @@ namespace DaggerfallWorkshop.Game
                 castFoundHit = Physics.Raycast(colliderPosition, direction, out hitInfo, displacement.magnitude + ColliderRadius, layerMask);
             else
                 castFoundHit = Physics.SphereCast(colliderPosition, ColliderRadius, direction, out hitInfo, displacement.magnitude + ColliderRadius, layerMask);
+
+            // Co-op: visual copy of another player's missile ignores that player's stand-in
+            if (castFoundHit && CoopIgnoreRoot != null && hitInfo.collider != null && hitInfo.collider.transform.IsChildOf(CoopIgnoreRoot))
+                castFoundHit = false;
 
             if (castFoundHit)
             {
@@ -387,8 +416,13 @@ namespace DaggerfallWorkshop.Game
 
             if (isArrow)
             {
-                if (other != null)
+                if (other != null && !CoopCosmetic)
                     AssignBowDamageToTarget(other);
+
+                // Co-op: a player's real arrow that hit nobody may be recoverable where it fell
+                if (!CoopCosmetic && !isArrowSummoned && targetEntities.Count == 0 && caster != null
+                    && caster == gm.PlayerEntityBehaviour && CoopOnArrowLanded != null)
+                    CoopOnArrowLanded(colliderPosition, direction);
 
                 // Destroy 3d arrow
                 Destroy(goModel.gameObject);
@@ -471,6 +505,10 @@ namespace DaggerfallWorkshop.Game
             transform.position = GetAimPosition();
             colliderPosition = transform.position;
             missileReleased = true;
+
+            // Co-op: let other players see it fly
+            if (!CoopCosmetic && CoopOnLaunched != null)
+                CoopOnLaunched(this, transform.position, direction);
         }
 
         // AOE can strike any number of targets within range with an option to exclude caster
@@ -565,7 +603,7 @@ namespace DaggerfallWorkshop.Game
             Vector3 aimDirection = Vector3.zero;
             if (caster == gm.PlayerEntityBehaviour)
             {
-                aimDirection = gm.MainCamera.transform.forward;
+                aimDirection = CoopMod.CoopAim.Forward(gm.MainCamera);   // Co-op: over the shoulder the middle of the picture is the aim
             }
             else if (enemySenses)
             {

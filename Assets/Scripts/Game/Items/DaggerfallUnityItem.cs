@@ -486,6 +486,16 @@ namespace DaggerfallWorkshop.Game.Items
         }
 
         /// <summary>
+        /// Co-op: replace this item's UID with a fresh one from this game's counter.
+        /// Items from another player keep their old UID, which can clash with a local item.
+        /// Only call while the item is in no ItemCollection.
+        /// </summary>
+        public void AssignNewUID()
+        {
+            uid = DaggerfallUnity.NextUID;
+        }
+
+        /// <summary>
         /// Construct from another item.
         /// Generates new UID.
         /// </summary>

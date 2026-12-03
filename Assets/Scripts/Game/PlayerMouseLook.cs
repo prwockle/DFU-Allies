@@ -255,7 +255,9 @@ namespace DaggerfallWorkshop.Game
             // If there's a character body that acts as a parent to the camera
             if (characterBody)
             {
-                transform.localEulerAngles = new Vector3(Pitch, 0, 0);
+                // Co-op: vanity camera out: camera is held elsewhere; the body still turns
+                if (!PlayerProxySync.VanityOn)
+                    transform.localEulerAngles = new Vector3(Pitch, 0, 0);
                 characterBody.transform.localEulerAngles = new Vector3(0, Yaw, 0);
             }
             else

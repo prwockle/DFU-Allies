@@ -92,6 +92,10 @@ namespace DaggerfallWorkshop.Game
             Vector3 newCameraPosition = restPos;
             Vector3 newCameraRotation = new Vector3();
             getNewPos(ref newCameraPosition, ref newCameraRotation);
+            // Co-op: vanity camera out: camera is held elsewhere
+            if (PlayerProxySync.VanityOn)
+                return;
+
             mainCamera.transform.localPosition += newCameraPosition - mainCamera.transform.localPosition;
             mainCamera.transform.Rotate(newCameraRotation);
         }

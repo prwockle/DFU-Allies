@@ -86,6 +86,10 @@ namespace CSharpCompiler
             bool tokenize_only = module.Compiler.Settings.TokenizeOnly;
             var sources = module.Compiler.SourceFiles;
 
+            // Co-op: reset line positions. Initialize alone keeps the previous compile's checkpoint index, so after
+            // one large source file the next can crash the compiler ("Index was outside the bounds of the array" -
+            // this kept Wandering NPCs from loading).
+            Location.Reset();
             Location.Initialize(sources);
 
             var session = new ParserSession

@@ -50,8 +50,15 @@ namespace DaggerfallWorkshop.Game.Utility
             ActiveGameObjectDatabase.RegisterFoeSpawner(gameObject);
         }
 
+        // Co-op: while true, foes wait to be created and placed (player held in Purgatory, outside the world,
+        // with nowhere to put them)
+        public static System.Func<bool> CoopHoldSpawns;
+
         void Update()
         {
+            if (CoopHoldSpawns != null && CoopHoldSpawns())
+                return;
+
             // Create new foe list when changed in editor
             if (FoeType != MobileTypes.None && FoeType != lastFoeType && SpawnCount > 0)
             {

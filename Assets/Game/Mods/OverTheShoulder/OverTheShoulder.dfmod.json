@@ -1,0 +1,19 @@
+{
+    "ModTitle": "Over The Shoulder View",
+    "ModVersion": "1.0",
+    "ModAuthor": "prwockle",
+    "ContactInfo": "https://github.com/prwockle/DFU-Allies",
+    "DFUnity_Version": "1.1.1",
+    "ModDescription": "A third-person camera behind the player's shoulder, in the style of Resident Evil 4. One key (right square bracket by default): tap it to swing the camera behind and beside the head, hold it to flip the camera round and look at yourself, turning it freely with the mouse while your own turning is paused. Your own character is drawn, walking, swinging and casting as you do. The first-person hands and weapon are put away, the weapon in use floats in the bottom right corner as an icon, and a ring shows where strikes and shots will land. Key, hold time, camera distance, height, shoulder and body look can be set in the mod settings.",
+    "GUID": "2a208c97-c2e6-4b62-8ab5-4b30c7cf86c0",
+    "Files": [
+        "Assets/Game/Mods/OverTheShoulder/OverTheShoulder.dfmod.json",
+        "Assets/Game/Mods/OverTheShoulder/modsettings.json",
+        "Assets/Game/Mods/OverTheShoulder/Scripts/OverTheShoulderMod.cs",
+        "Assets/Game/Mods/OverTheShoulder/Scripts/ShoulderCamera.cs",
+        "Assets/Game/Mods/OverTheShoulder/Scripts/ShoulderBody.cs",
+        "Assets/Game/Mods/OverTheShoulder/Scripts/ShoulderHands.cs",
+        "Assets/Game/Mods/OverTheShoulder/Scripts/ShoulderHud.cs"
+    ],
+    "Dependencies": []
+}

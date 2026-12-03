@@ -1,0 +1,51 @@
+{
+    "Version": "1.1",
+    "Sections": [
+        {
+            "Name": "Windows",
+            "Description": "Which screens turn see-through.",
+            "IsAdvanced": false,
+            "Keys": [
+                {
+                    "Value": true,
+                    "Name": "Character",
+                    "Description": "Character sheet",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Value": true,
+                    "Name": "Inventory",
+                    "Description": "Inventory",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                },
+                {
+                    "Value": false,
+                    "Name": "Map",
+                    "Description": "Travel map (hard to read see-through, so off unless you want it)",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.ToggleKey"
+                }
+            ],
+            "$version": "v1"
+        },
+        {
+            "Name": "Look",
+            "Description": "How see-through.",
+            "IsAdvanced": false,
+            "Keys": [
+                {
+                    "Min": 20,
+                    "Max": 100,
+                    "Value": 50,
+                    "Name": "Opacity",
+                    "Description": "Opacity of the backgrounds and frames, in percent (100 = solid, as in the stock game)",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.SliderIntKey"
+                }
+            ],
+            "$version": "v1"
+        }
+    ]
+}

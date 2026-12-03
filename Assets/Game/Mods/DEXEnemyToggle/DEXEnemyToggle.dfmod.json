@@ -1,0 +1,21 @@
+{
+    "ModTitle": "DEX Enemy Toggler",
+    "ModVersion": "1.0",
+    "ModAuthor": "prwockle",
+    "ContactInfo": "https://github.com/prwockle/DFU-Allies",
+    "DFUnity_Version": "1.1.1",
+    "ModDescription": "Disables some enemies from Kab and Kamer's Daggerfall Enemy Expansion without modifying the original mod.",
+    "GUID": "d61ef7da-43b9-45d1-8131-1d315035cc44",
+    "Files": [
+        "Assets/Game/Mods/DEXEnemyToggle/DEXEnemyToggle.dfmod.json",
+        "Assets/Game/Mods/DEXEnemyToggle/modsettings.json",
+        "Assets/Game/Mods/DEXEnemyToggle/Scripts/DexEnemyToggleMod.cs"
+    ],
+    "Dependencies": [
+        {
+            "Name": "daggerfall enemy expansion",
+            "IsOptional": true,
+            "IsPeer": false
+        }
+    ]
+}

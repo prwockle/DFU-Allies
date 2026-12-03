@@ -175,7 +175,8 @@ namespace DaggerfallWorkshop.Game
             if (updateWeapon)
                 UpdateWeapon();
 
-            if (Event.current.type.Equals(EventType.Repaint) && ShowWeapon)
+            // Co-op: familiars strike with their body; no human hands drawn
+            if (Event.current.type.Equals(EventType.Repaint) && ShowWeapon && !CoopMod.CoopFamiliar.HandsTied && !PlayerProxySync.SeesOwnBody)
             {
                 // Draw weapon texture behind other HUD elements
                 Texture2D tex = curCustomTexture ? curCustomTexture : weaponAtlas.AtlasTexture;
