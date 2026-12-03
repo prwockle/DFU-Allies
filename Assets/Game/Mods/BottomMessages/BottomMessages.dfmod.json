@@ -1,0 +1,20 @@
+{
+    "ModTitle": "Bottom Messages",
+    "ModVersion": "1.0",
+    "ModAuthor": "prwockle",
+    "ContactInfo": "https://github.com/prwockle/DFU-Allies",
+    "DFUnity_Version": "1.1.1",
+    "ModDescription": "Message boxes appear at the bottom of the screen instead of the middle, so the world stays in view while you read. Covers the game's messages and those of other mods, such as Language Skills Overhaul.",
+    "GUID": "a8e41f07-52c3-4d9b-b6a1-0f7d2e8c5a39",
+    "Files": [
+        "Assets/Game/Mods/BottomMessages/BottomMessages.dfmod.json",
+        "Assets/Game/Mods/BottomMessages/Scripts/BottomMessagesMod.cs"
+    ],
+    "Dependencies": [
+        {
+            "Name": "language skills overhaul",
+            "IsOptional": true,
+            "IsPeer": true
+        }
+    ]
+}

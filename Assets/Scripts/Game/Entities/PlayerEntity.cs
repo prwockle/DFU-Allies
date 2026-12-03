@@ -757,6 +757,7 @@ namespace DaggerfallWorkshop.Game.Entity
             // Set a longer giveUpTimer than usual in case it takes more than the usual timer to get to the player position
             enemyMotor.GiveUpTimer *= 3;
             cityWatch[0].SetActive(true);
+            CoopMod.CoopEnemySync.ScanSoon();    // Co-op: the other players see the guard at once
 
             return cityWatch[0];
         }
@@ -1242,6 +1243,10 @@ namespace DaggerfallWorkshop.Game.Entity
         /// </summary>
         public override void TallySkill(DFCareer.Skills skill, short amount)
         {
+            // Co-op: familiars don't learn skills
+            if (CoopMod.CoopFamiliar.Active)
+                return;
+
             int skillId = (int)skill;
 
             try

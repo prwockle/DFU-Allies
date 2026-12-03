@@ -1,5 +1,9 @@
 {
   "dependencies": {
+    "com.adrenak.brw": "1.2.0",
+    "com.adrenak.unimic": "3.4.0",
+    "com.adrenak.univoice": "4.0.0",
+    "com.adrenak.unityopus": "1.0.0",
     "com.unity.addressables": "1.21.1",
     "com.unity.burst": "1.7.1",
     "com.unity.collab-proxy": "1.14.18",
@@ -46,5 +50,19 @@
     "com.unity.modules.vr": "1.0.0",
     "com.unity.modules.wind": "1.0.0",
     "com.unity.modules.xr": "1.0.0"
-  }
+  },
+  "scopedRegistries": [
+    {
+      "name": "npmjs",
+      "url": "https://registry.npmjs.org",
+      "scopes": [
+        "com.npmjs",
+        "com.adrenak.univoice",
+        "com.adrenak.brw",
+        "com.adrenak.unimic",
+        "com.adrenak.concentus-unity",
+        "com.adrenak.unityopus"
+      ]
+    }
+  ]
 }

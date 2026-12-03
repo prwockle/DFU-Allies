@@ -66,6 +66,7 @@ namespace DaggerfallWorkshop.Game.Entity
         [SerializeField] short BluntWeapon;
         [SerializeField] short Archery;
         [SerializeField] short CriticalStrike;
+        [SerializeField] short Leadership;
 
         // Mods are temporary changes to skill values from effects
         // Default is 0 - effects can raise/lower mod values during their lifecycle
@@ -247,6 +248,8 @@ namespace DaggerfallWorkshop.Game.Entity
                     return Archery;
                 case DFCareer.Skills.CriticalStrike:
                     return CriticalStrike;
+                case DFCareer.Skills.Leadership:
+                    return Leadership;
                 default:
                     return 0;
             }
@@ -370,6 +373,9 @@ namespace DaggerfallWorkshop.Game.Entity
                 case DFCareer.Skills.CriticalStrike:
                     CriticalStrike = value;
                     break;
+                case DFCareer.Skills.Leadership:
+                    Leadership = value;
+                    break;
             }
         }
 
@@ -472,6 +478,8 @@ namespace DaggerfallWorkshop.Game.Entity
                     return DFCareer.Stats.Agility;
                 case DFCareer.Skills.CriticalStrike:
                     return DFCareer.Stats.Agility;
+                case DFCareer.Skills.Leadership:
+                    return DFCareer.Stats.Personality;
                 default:
                     return (DFCareer.Stats)(-1);
             }
@@ -541,6 +549,8 @@ namespace DaggerfallWorkshop.Game.Entity
                     return 1;
                 case DFCareer.Skills.CriticalStrike:
                     return 8;
+                case DFCareer.Skills.Leadership:
+                    return 4;   // tallied once a game minute while in company (see CoopLeadership)
                 default:
                     return 0;
             }

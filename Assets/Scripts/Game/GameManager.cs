@@ -527,17 +527,17 @@ namespace DaggerfallWorkshop.Game
             {
                 DaggerfallUI.PostMessage(DaggerfallUIMessages.dfuiOpenInventoryWindow);
             }
-            else if (InputManager.Instance.ActionComplete(InputManager.Actions.TravelMap))
+            else if (InputManager.Instance.ActionComplete(InputManager.Actions.TravelMap) && !isGamePaused)
             {
                 DaggerfallUI.PostMessage(DaggerfallUIMessages.dfuiOpenTravelMapWindow);
             }
-            else if (InputManager.Instance.ActionComplete(InputManager.Actions.Rest))
+            else if (InputManager.Instance.ActionComplete(InputManager.Actions.Rest) && !isGamePaused)
             {
                 DaggerfallUI.PostMessage(DaggerfallUIMessages.dfuiOpenRestWindow);
             }
-            else if (InputManager.Instance.ActionComplete(InputManager.Actions.Transport))
+            else if (InputManager.Instance.ActionComplete(InputManager.Actions.Transport) && !isGamePaused)
             {
-	            DaggerfallUI.PostMessage(DaggerfallUIMessages.dfuiOpenTransportWindow);
+                DaggerfallUI.PostMessage(DaggerfallUIMessages.dfuiOpenTransportWindow);
             }
             else if (InputManager.Instance.ActionComplete(InputManager.Actions.LogBook))
             {
@@ -561,20 +561,20 @@ namespace DaggerfallWorkshop.Game
                 DaggerfallUI.PostMessage(DaggerfallUIMessages.dfuiStatusInfo);
             }
 
-            if (InputManager.Instance.ActionComplete(InputManager.Actions.AutoMap))
+            if (InputManager.Instance.ActionComplete(InputManager.Actions.AutoMap) && !isGamePaused)
             {
                 DaggerfallUI.PostMessage(DaggerfallUIMessages.dfuiOpenAutomap);
             }
 
             // Handle quick save and load
-            if (InputManager.Instance.ActionStarted(InputManager.Actions.QuickSave))
+            if (InputManager.Instance.ActionStarted(InputManager.Actions.QuickSave) && !isGamePaused && !CoopMod.CoopFamiliar.Active)
             {
                 if (SaveLoadManager.IsSavingPrevented)
                     DaggerfallUI.MessageBox(TextManager.Instance.GetLocalizedText("cannotSaveNow"));
                 else
                     SaveLoadManager.Instance.QuickSave();
             }
-            else if (InputManager.Instance.ActionStarted(InputManager.Actions.QuickLoad))
+            else if (InputManager.Instance.ActionStarted(InputManager.Actions.QuickLoad) && !isGamePaused && !CoopMod.CoopFamiliar.Active)
             {
                 if (SaveLoadManager.Instance.HasQuickSave(GameManager.Instance.PlayerEntity.Name))
                 {
@@ -585,7 +585,6 @@ namespace DaggerfallWorkshop.Game
                 }
             }
         }
-
         #endregion
 
         #region Public Methods
@@ -593,11 +592,21 @@ namespace DaggerfallWorkshop.Game
         bool hudDisabledByPause = false;
 
         /// <summary>
+        /// Co-op: stock two-argument overload, kept so prebuilt mods compiled against stock DFU still find it.
+        /// </summary>
+        public void PauseGame(bool pause, bool hideHUD)
+        {
+            PauseGame(pause, hideHUD, true);
+        }
+
+        /// <summary>
         /// Pauses or unpauses running game. Time scale is set to zero and, optionally, HUD is disabled when game is paused.
+        /// In a networked session, Time.timeScale is left alone on the host since it also drives the server simulation
+        /// for all connected clients; the HUD/menu still opens and blocks input normally.
         /// </summary>
         /// <param name="pause">True to pause or false to unpause.</param>
         /// <param name="hideHUD">HUD is disabled on screen if true. Ignored when unpausing.</param>
-        public void PauseGame(bool pause, bool hideHUD = false)
+        public void PauseGame(bool pause, bool hideHUD = false, bool blockInput = true)
         {
             DaggerfallUI.Instance.ShowVersionText = false;
 
@@ -605,7 +614,8 @@ namespace DaggerfallWorkshop.Game
             {
                 savedTimeScale = Time.timeScale;
                 Time.timeScale = 0;
-                InputManager.Instance.IsPaused = true;
+                if (blockInput)
+                    InputManager.Instance.IsPaused = true;
                 isGamePaused = true;
 
                 if (hideHUD && DaggerfallUI.Instance.DaggerfallHUD != null)
@@ -617,7 +627,8 @@ namespace DaggerfallWorkshop.Game
             else if (!pause && isGamePaused)
             {
                 Time.timeScale = savedTimeScale;
-                InputManager.Instance.IsPaused = false;
+                if (blockInput)
+                    InputManager.Instance.IsPaused = false;
                 isGamePaused = false;
 
                 if (hudDisabledByPause && DaggerfallUI.Instance.DaggerfallHUD != null)
@@ -626,9 +637,6 @@ namespace DaggerfallWorkshop.Game
                     hudDisabledByPause = false;
                 }
 
-                // IME composition will break game input if still enabled once UI exits or game unpaused
-                // All windows that use IME restore composition state OnPop, but this tries to soft recover from
-                // cases where UI might have crashed or window failed to restore IME state on close
                 if (Input.imeCompositionMode == IMECompositionMode.On)
                     Input.imeCompositionMode = IMECompositionMode.Auto;
             }
@@ -685,6 +693,10 @@ namespace DaggerfallWorkshop.Game
         {
             const float spawnDistance = 1024 * MeshReader.GlobalScale;
             const float restingDistance = 12f;
+
+            // Co-op: nothing is near a player held in Purgatory (spawners wait there, nothing else exists)
+            if (FoeSpawner.CoopHoldSpawns != null && FoeSpawner.CoopHoldSpawns())
+                return false;
 
             bool areEnemiesNearby = false;
             foreach (DaggerfallEntityBehaviour entityBehaviour in ActiveGameObjectDatabase.GetActiveEnemyBehaviours())
@@ -926,21 +938,20 @@ namespace DaggerfallWorkshop.Game
         /// </summary>
         public bool IsPlayingGame()
         {
-            // Game not active when paused
-            if (isGamePaused)
+            if (isGamePaused && !AllowMenusWhilePausedByOthers)
                 return false;
 
-            // Game not active when SaveLoadManager not present or when loading
             if (SaveLoadManager.Instance == null || SaveLoadManager.Instance.LoadInProgress)
                 return false;
 
-            // Game not active when top window is neither null or HUD
             IUserInterfaceWindow topWindow = DaggerfallUI.UIManager.TopWindow;
             if (topWindow != null && !(topWindow is DaggerfallHUD) && topWindow.PauseWhileOpen)
                 return false;
 
             return true;
         }
+
+        public bool AllowMenusWhilePausedByOthers { get; set; }
 
         //// Takes a screenshot at end of current frame
         //IEnumerator TakeScreenshot()

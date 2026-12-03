@@ -183,6 +183,38 @@ namespace DaggerfallWorkshop.Game
             SetPerson();
         }
 
+        /// <summary>
+        /// Co-op: become the same person another player's game shows, instead of a random one.
+        /// </summary>
+        public void CoopSetPerson(Races race, Genders gender, int outfitVariant, bool isGuard, int faceRecordId, string name)
+        {
+            this.gender = gender;
+            this.personOutfitVariant = Mathf.Clamp(outfitVariant, 0, numPersonOutfitVariants - 1);
+            IsGuard = isGuard;
+            SetRace(race);
+            this.nameNPC = name;
+            this.personFaceRecordId = faceRecordId;
+
+            // The face variant is the offset of the face record within this race, gender and outfit's set
+            int[] recordIndices;
+            switch (this.race)
+            {
+                case Races.Redguard:
+                    recordIndices = (gender == Genders.Male) ? maleRedguardFaceRecordIndex : femaleRedguardFaceRecordIndex;
+                    break;
+                case Races.Nord:
+                    recordIndices = (gender == Genders.Male) ? maleNordFaceRecordIndex : femaleNordFaceRecordIndex;
+                    break;
+                case Races.Breton:
+                default:
+                    recordIndices = (gender == Genders.Male) ? maleBretonFaceRecordIndex : femaleBretonFaceRecordIndex;
+                    break;
+            }
+            int faceVariant = Mathf.Clamp(faceRecordId - recordIndices[personOutfitVariant], 0, numPersonFaceVariants - 1);
+
+            Asset.SetPerson(this.race, gender, personOutfitVariant, IsGuard, faceVariant, faceRecordId);
+        }
+
         #endregion
 
         #region Private Methods

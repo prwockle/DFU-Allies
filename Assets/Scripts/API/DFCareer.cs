@@ -483,7 +483,8 @@ namespace DaggerfallConnect
             BluntWeapon = 32,
             Archery = 33,
             CriticalStrike = 34,
-            Count = 35, // Not a valid skill
+            Leadership = 35,    // Co-op: group leadership skill (see CoopLeadership)
+            Count = 36, // Not a valid skill
         }
 
         /// <summary>

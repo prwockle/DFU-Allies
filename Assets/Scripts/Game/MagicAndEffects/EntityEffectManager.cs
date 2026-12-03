@@ -413,7 +413,7 @@ namespace DaggerfallWorkshop.Game.MagicAndEffects
             if (IsPlayerEntity && readySpell.Settings.TargetType == TargetTypes.ByTouch)
             {
                 Vector3 aimPosition = GameManager.Instance.MainCamera.transform.position;
-                Vector3 aimDirection = GameManager.Instance.MainCamera.transform.forward;
+                Vector3 aimDirection = CoopMod.CoopAim.Forward(GameManager.Instance.MainCamera);   // Co-op: see CoopAim
                 if (DaggerfallMissile.GetEntityTargetInTouchRange(aimPosition, aimDirection, DaggerfallMissile.GetLayerMask(true)) == null)
                 {
                     //Debug.Log("Target entity not in range for touch spell.");
@@ -440,6 +440,11 @@ namespace DaggerfallWorkshop.Game.MagicAndEffects
             }
         }
 
+        /// <summary>
+        /// Co-op: notified of every bundle assigned to an entity. See CoopEnemySync.
+        /// </summary>
+        public static Action<EntityEffectManager, EntityEffectBundle> CoopOnAssignBundle;
+
         public void AssignBundle(EntityEffectBundle sourceBundle, AssignBundleFlags flags = AssignBundleFlags.None)
         {
             // Check flags
@@ -454,6 +459,10 @@ namespace DaggerfallWorkshop.Game.MagicAndEffects
                 Debug.LogWarning("AssignBundle() could not assign bundle as source has no effects");
                 return;
             }
+
+            // Co-op: lets enemy sync forward a spell to the entity's controlling game
+            if (CoopOnAssignBundle != null)
+                CoopOnAssignBundle(this, sourceBundle);
 
             // Create new instanced bundle and copy settings from source bundle
             LiveEffectBundle instancedBundle = new LiveEffectBundle();

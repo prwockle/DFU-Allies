@@ -80,13 +80,13 @@ namespace DaggerfallWorkshop.Game
         // Intended height of controller while standing
         public float FixedControllerStandingHeight
         {
-            get { return controllerStandingHeight; }
+            get { return StandHeight; }
         }
 
         // Intended height of controller while standing plus any adjustment amount
         public float CurrentControllerStandingHeight
         {
-            get { return controllerStandingHeight + StandingHeightAdjustment; }
+            get { return StandHeight + StandingHeightAdjustment; }
         }
 
         // Allows for temporary dips in controller standing height to help player clear low doorways at bottom of stairs/ramp
@@ -99,6 +99,86 @@ namespace DaggerfallWorkshop.Game
             set { ChangeStandingHeightAdjustment(value); }
         }
 
+        // Co-op: player size option (see CoopSkins.SizeFactor). Standing and crouching scale with it;
+        // riding and swimming keep their usual heights.
+        float heightScale = 1f;
+        float StandHeight { get { return controllerStandingHeight * heightScale; } }
+        float CrouchHeight { get { return controllerCrouchHeight * heightScale; } }
+
+        public float CoopHeightScale
+        {
+            get { return heightScale; }
+        }
+
+        // Co-op: where the eyes are, as a fraction of body height (a boar's are low). 0 = just under the top, as usual.
+        float coopEyeLevel;
+
+        void RecalculateCameraLevels()
+        {
+            float eye = eyeHeight * heightScale;
+            float eyeCrouched = eye;
+            if (coopEyeLevel > 0f)
+            {
+                eye = StandHeight * (1f - coopEyeLevel);
+                eyeCrouched = CrouchHeight * (1f - coopEyeLevel);
+            }
+            camSwimLevel = controllerSwimHeight / 2f - eyeHeight;
+            camCrouchLevel = CrouchHeight / 2f - eyeCrouched;
+            camStandLevel = StandHeight / 2f - eye;
+            camRideLevel = controllerRideHeight / 2f - eyeHeight;
+            camCrouchToStandDist = (StandHeight - CrouchHeight) / 2f;
+        }
+
+        /// <summary>
+        /// Co-op: eyes at this fraction of body height (0 = the usual spot just under the top). Applies like the
+        /// height scale does.
+        /// </summary>
+        public void CoopSetEyeLevel(float fraction)
+        {
+            fraction = Mathf.Clamp(fraction, 0f, 0.95f);
+            if (Mathf.Approximately(fraction, coopEyeLevel))
+                return;
+
+            coopEyeLevel = fraction;
+            RecalculateCameraLevels();
+
+            if (controller == null || playerMotor == null || mainCamera == null)
+                return;
+            if (playerMotor.IsRiding || levitateMotor.IsSwimming)
+                return;
+
+            UpdateCameraPosition(playerMotor.IsCrouching ? camCrouchLevel : camStandLevel);
+        }
+
+        /// <summary>
+        /// Co-op: make the player taller or shorter. Immediate when on foot; while riding or swimming it applies
+        /// on next standing.
+        /// </summary>
+        public void CoopSetHeightScale(float scale)
+        {
+            scale = Mathf.Clamp(scale, 0.15f, 4f);     // (wide: a possessed rat or giant is its own height)
+            if (Mathf.Approximately(scale, heightScale))
+                return;
+
+            heightScale = scale;
+            RecalculateCameraLevels();
+
+            // Start() hasn't run yet; it will pick the scale up
+            if (controller == null || playerMotor == null || mainCamera == null)
+                return;
+
+            if (playerMotor.IsRiding || levitateMotor.IsSwimming)
+                return;
+
+            // Grow or shrink from the feet: the controller is centred, so it moves by half the change
+            standingHeightAdjustment = 0;
+            float target = playerMotor.IsCrouching ? CrouchHeight : StandHeight;
+            float change = target - controller.height;
+            controller.height = target;
+            controller.transform.position += new Vector3(0, change / 2f);
+            UpdateCameraPosition(playerMotor.IsCrouching ? camCrouchLevel : camStandLevel);
+        }
+
         private void Start()
         {
             playerMotor = GetComponent<PlayerMotor>();
@@ -107,13 +187,7 @@ namespace DaggerfallWorkshop.Game
             mainCamera = GameManager.Instance.MainCamera;
             levitateMotor = GetComponent<LevitateMotor>();
             climbingMotor = GetComponent<ClimbingMotor>();
-            camSwimLevel = controllerSwimHeight / 2f - eyeHeight;
-            camCrouchLevel = controllerCrouchHeight / 2f - eyeHeight;
-            camStandLevel = controllerStandingHeight / 2f - eyeHeight;
-            camRideLevel = controllerRideHeight / 2f - eyeHeight;
-            //camSwimToCrouchDist = (controllerCrouchHeight - controllerSwimHeight) / 2f;
-            camCrouchToStandDist = (controllerStandingHeight - controllerCrouchHeight) / 2f;
-            //camStandToRideDist = (controllerRideHeight - controllerStandHeight) / 2f;
+            RecalculateCameraLevels();
 
             // Use event to set whether player is crouched on load
             SaveLoadManager.OnStartLoad += SaveLoadManager_OnStartLoad;
@@ -122,13 +196,17 @@ namespace DaggerfallWorkshop.Game
         /// <summary>
         /// Determines what Height-changing action should be taken based on player's input and PlayerMotor.IsRiding
         /// </summary>
+        // Co-op: while true, the crouch key does nothing (familiars keep their height)
+        public static System.Func<bool> CoopNoCrouching;
+
         public void DecideHeightAction()
         {
             bool onWater = (GameManager.Instance.PlayerMotor.OnExteriorWater == PlayerMotor.OnExteriorWaterMethod.Swimming);
             bool swimming = levitateMotor.IsSwimming;
             bool crouching = playerMotor.IsCrouching;
             bool riding = playerMotor.IsRiding;
-            bool pressedCrouch = InputManager.Instance.ActionStarted(InputManager.Actions.Crouch);
+            bool pressedCrouch = InputManager.Instance.ActionStarted(InputManager.Actions.Crouch)
+                && (CoopNoCrouching == null || !CoopNoCrouching());
             bool climbing = climbingMotor.IsClimbing;
             bool levitating = playerMotor.IsLevitating;
             //timerMax = timerSlow;
@@ -254,7 +332,7 @@ namespace DaggerfallWorkshop.Game
             if (camTimer >= timerMax)
             {
                 standingHeightAdjustment = 0;
-                float targetHeight = controllerCrouchHeight;
+                float targetHeight = CrouchHeight;
                 ControllerHeightChange(targetHeight - prevHeight);
 
                 timerResetAction();
@@ -409,7 +487,7 @@ namespace DaggerfallWorkshop.Game
                 }
                 else
                 {
-                    baseHeight = controllerCrouchHeight;
+                    baseHeight = CrouchHeight;
                     prevCamLevel = camCrouchLevel;
                 }
 
@@ -462,6 +540,11 @@ namespace DaggerfallWorkshop.Game
         {
             Vector3 camPos = mainCamera.transform.localPosition;
             headBobber.RestPos = new Vector3(headBobber.RestPos.x, yPosMod);
+
+            // Co-op: vanity camera out: camera is held elsewhere (level kept for later)
+            if (PlayerProxySync.VanityOn)
+                return;
+
             mainCamera.transform.localPosition = new Vector3(camPos.x, yPosMod, camPos.z);
         }
 
@@ -489,8 +572,8 @@ namespace DaggerfallWorkshop.Game
         {
             if (CloseEnough(value, CurrentControllerStandingHeight))
                 return CurrentControllerStandingHeight;
-            else if (CloseEnough(value, controllerCrouchHeight))
-                return controllerCrouchHeight;
+            else if (CloseEnough(value, CrouchHeight))
+                return CrouchHeight;
             else if (CloseEnough(value, controllerRideHeight))
                 return controllerRideHeight;
             else if (CloseEnough(value, controllerSwimHeight))
@@ -508,7 +591,7 @@ namespace DaggerfallWorkshop.Game
             else if (playerMotor.IsSwimming)
                 return controllerSwimHeight;
             else if (playerMotor.IsCrouching)
-                return controllerCrouchHeight;
+                return CrouchHeight;
             else
                 return CurrentControllerStandingHeight;
         }

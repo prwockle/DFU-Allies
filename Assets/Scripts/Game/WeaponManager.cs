@@ -214,6 +214,13 @@ namespace DaggerfallWorkshop.Game
             else
                 playerEntity = GameManager.Instance.PlayerEntity;
 
+            // Co-op: familiars have no hands to hold or swing anything; their attacks are their own (see CoopFamiliar)
+            if (CoopMod.CoopFamiliar.HandsTied)
+            {
+                ShowWeapons(false);
+                return;
+            }
+
             // Reset variables if there isn't an attack ongoing
             if (!IsWeaponAttacking())
             {
@@ -910,15 +917,17 @@ namespace DaggerfallWorkshop.Game
 
             //make bounding box in front of player view
             float weaponReach = weapon.Reach + SphereCastRadius;
-            Vector3 boundsPos = mainCamera.transform.position + (mainCamera.transform.forward * (weaponReach * 0.5f));
-            Quaternion boundsRot = mainCamera.transform.rotation;
+            // Co-op: over the shoulder the middle of the picture is the aim, not straight ahead of the eyes (see CoopAim)
+            Vector3 aim = CoopMod.CoopAim.Forward(mainCamera.transform);
+            Vector3 boundsPos = mainCamera.transform.position + (aim * (weaponReach * 0.5f));
+            Quaternion boundsRot = CoopMod.CoopAim.Active ? Quaternion.LookRotation(aim, mainCamera.transform.up) : mainCamera.transform.rotation;
             Vector3 boundsSize = new Vector3(weaponReach * 2, weaponReach, weaponReach);
 
             Collider[] colliders = Physics.OverlapBox(boundsPos, boundsSize, boundsRot, playerLayerMask);
             List<Collider> hitColliders = new List<Collider>();
 
             RaycastHit hit = new RaycastHit();
-            Ray ray = new Ray(mainCamera.transform.position, mainCamera.transform.forward);
+            Ray ray = new Ray(mainCamera.transform.position, aim);
 
             if (colliders.Length > 0)
             {
@@ -1059,13 +1068,13 @@ namespace DaggerfallWorkshop.Game
                 //if no hits were detected from bounds check, do vanilla attack check for bashing and hitting pacified NPCs and wandering commoners
                 //Logic: pacified NPCs and commoners can only be attacked if they are the only targets in front of the player
                 ray.origin = mainCamera.transform.position;
-                ray.direction = mainCamera.transform.forward;
+                ray.direction = aim;
 
                 if (Physics.SphereCast(ray, SphereCastRadius, out hit, weapon.Reach, playerLayerMask))
                 {
                     if (!WeaponEnvDamage(strikingWeapon, hit) || Physics.Raycast(ray, out hit, weaponReach, playerLayerMask))
                     {
-                        hitEnemy = WeaponDamage(strikingWeapon, false, false, hit.transform, hit.point, mainCamera.transform.forward);
+                        hitEnemy = WeaponDamage(strikingWeapon, false, false, hit.transform, hit.point, aim);
                     }
                 }
             }

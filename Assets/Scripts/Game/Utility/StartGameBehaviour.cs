@@ -455,8 +455,7 @@ namespace DaggerfallWorkshop.Game.Utility
             // Launch any InitAtGameStart quests
             GameManager.Instance.QuestListsManager.InitAtGameStartQuests();
 
-            if (OnStartGame != null)
-                OnStartGame(this, null);
+            CoopRaiseOnStartGame();
         }
 
         // Performs cleanup before starting a new character or loading a classic save
@@ -701,8 +700,7 @@ namespace DaggerfallWorkshop.Game.Utility
             lastStartMethod = StartMethods.LoadClassicSave;
             SaveIndex = -1;
 
-            if (OnStartGame != null)
-                OnStartGame(this, null);
+            CoopRaiseOnStartGame();
         }
 
         void RestoreOldClassSpecials(SaveTree saveTree, Races classicTransformedRace, LycanthropyTypes lycanthropyType)
@@ -1058,10 +1056,43 @@ namespace DaggerfallWorkshop.Game.Utility
         // OnNewGame
         public delegate void OnNewGameEventHandler();
         public static event OnNewGameEventHandler OnNewGame;
+        // Co-op: OnStartGame likewise, one listener at a time
+        void CoopRaiseOnStartGame()
+        {
+            if (OnStartGame == null)
+                return;
+            foreach (System.Delegate listener in OnStartGame.GetInvocationList())
+            {
+                try
+                {
+                    ((EventHandler)listener)(this, null);
+                }
+                catch (System.Exception e)
+                {
+                    Debug.LogError("StartGameBehaviour: a start game listener (" + listener.Method.DeclaringType + "." + listener.Method.Name + ") failed: " + e);
+                }
+            }
+        }
+
         protected virtual void RaiseOnNewGameEvent()
         {
-            if (OnNewGame != null)
-                OnNewGame();
+            if (OnNewGame == null)
+                return;
+
+            // Co-op: each listener separately, so one that throws (a mod missing a place it expected) can't stop the
+            // rest - or the start itself, which retries every frame until done (after a death this froze the game on
+            // the way to the title screen)
+            foreach (System.Delegate listener in OnNewGame.GetInvocationList())
+            {
+                try
+                {
+                    ((OnNewGameEventHandler)listener)();
+                }
+                catch (System.Exception e)
+                {
+                    Debug.LogError("StartGameBehaviour: a new game listener (" + listener.Method.DeclaringType + "." + listener.Method.Name + ") failed: " + e);
+                }
+            }
         }
 
         #endregion

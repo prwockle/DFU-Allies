@@ -44,6 +44,11 @@ namespace DaggerfallWorkshop.Game
         public SoundClips FallDamageSound = SoundClips.FallDamage;
         public SoundClips SplashLargeSound = SoundClips.SplashLarge;
 
+        /// <summary>
+        /// Raised for every footstep with (sound index, volume scale). Used by the co-op mod to mirror footsteps.
+        /// </summary>
+        public static event System.Action<int, float> OnFootstep;
+
         DaggerfallUnity dfUnity;
         PlayerEnterExit playerEnterExit;
         DaggerfallAudioSource dfAudioSource;
@@ -249,12 +254,7 @@ namespace DaggerfallWorkshop.Game
                             ignoreLostGrounding = false;
                         else if (customAudioSource && clip1 && clip2)
                         {
-                            if (!alternateStep)
-                                customAudioSource.PlayOneShot(clip1, FootstepVolumeScale * DaggerfallUnity.Settings.SoundVolume);
-                            else
-                                customAudioSource.PlayOneShot(clip2, FootstepVolumeScale * DaggerfallUnity.Settings.SoundVolume);
-
-                            alternateStep = (!alternateStep);
+                            PlayStep(FootstepVolumeScale);
                         }
                         return;
                     }
@@ -281,17 +281,26 @@ namespace DaggerfallWorkshop.Game
                 if (playerMotor.IsMovingLessThanHalfSpeed)
                     volumeScale *= 0.5f;
 
-                if (!alternateStep)
-                    customAudioSource.PlayOneShot(clip1, volumeScale * DaggerfallUnity.Settings.SoundVolume);
-                else
-                    customAudioSource.PlayOneShot(clip2, volumeScale * DaggerfallUnity.Settings.SoundVolume);
-
-                alternateStep = (!alternateStep);
+                PlayStep(volumeScale);
                 distance = 0f;
             }
         }
 
         #region Private Methods
+
+        // Plays the next alternating footstep and announces it (index + volume) to listeners
+        private void PlayStep(float volumeScale)
+        {
+            SoundClips sound = alternateStep ? currentFootstepSound2 : currentFootstepSound1;
+            AudioClip clip = alternateStep ? clip2 : clip1;
+
+            customAudioSource.PlayOneShot(clip, volumeScale * DaggerfallUnity.Settings.SoundVolume);
+
+            if (OnFootstep != null)
+                OnFootstep((int)sound, volumeScale);
+
+            alternateStep = !alternateStep;
+        }
 
         private Vector3 GetHorizontalPosition()
         {
@@ -372,6 +381,6 @@ namespace DaggerfallWorkshop.Game
             }
         }
 
-    #endregion
-}
+        #endregion
+    }
 }

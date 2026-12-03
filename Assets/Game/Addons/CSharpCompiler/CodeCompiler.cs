@@ -244,6 +244,8 @@ namespace CSharpCompiler
             }
             catch (Exception e)
             {
+                // Co-op: where the compiler failed, for the log
+                UnityEngine.Debug.LogWarning("[CodeCompiler] The compiler failed: " + e);
                 compilerResults.Errors.Add(new CompilerError()
                 {
                     IsWarning = false,

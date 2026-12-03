@@ -735,6 +735,27 @@ namespace DaggerfallWorkshop.Game.Questing
         }
 
         /// <summary>
+        /// Co-op: add a quest another player accepted, rebuilt from its save data so it's the exact same instance
+        /// (UID, people, places, items), not a fresh roll.
+        /// Doesn't raise OnQuestStarted, since nothing started here.
+        /// </summary>
+        /// <param name="questData">Quest save data received from the other player.</param>
+        /// <returns>The added quest, or null if a quest with that UID already exists.</returns>
+        public Quest AddSharedQuest(Quest.QuestSaveData_v1 questData)
+        {
+            if (quests.ContainsKey(questData.uid))
+                return null;
+
+            Quest quest = new Quest();
+            quest.RestoreSaveData(questData);
+            quests.Add(quest.UID, quest);
+
+            GameManager.Instance.TalkManager.AddQuestTopicWithInfoAndRumors(quest);
+
+            return quest;
+        }
+
+        /// <summary>
         /// Schedules quest to start on next tick.
         /// </summary>
         /// <param name="quest">Quest.</param>

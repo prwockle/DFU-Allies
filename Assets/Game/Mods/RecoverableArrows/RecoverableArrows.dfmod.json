@@ -1,0 +1,15 @@
+{
+    "ModTitle": "Recoverable Arrows",
+    "ModVersion": "1.0",
+    "ModAuthor": "prwockle",
+    "ContactInfo": "https://github.com/prwockle/DFU-Allies",
+    "DFUnity_Version": "1.1.1",
+    "ModDescription": "Arrows that hit nobody can be picked up again. A real arrow of yours that strikes a wall or the ground has a chance to drop where it fell, as an item you can take. Piles of nothing but arrows you drop on purpose are drawn as an arrow on the ground too.",
+    "GUID": "a129886e-9743-4bbe-a7fa-e818f5dae0f0",
+    "Files": [
+        "Assets/Game/Mods/RecoverableArrows/RecoverableArrows.dfmod.json",
+        "Assets/Game/Mods/RecoverableArrows/modsettings.json",
+        "Assets/Game/Mods/RecoverableArrows/Scripts/RecoverableArrowsMod.cs"
+    ],
+    "Dependencies": []
+}

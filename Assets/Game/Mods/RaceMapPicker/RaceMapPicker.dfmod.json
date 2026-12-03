@@ -1,0 +1,20 @@
+{
+    "ModTitle": "Race Map Picker",
+    "ModVersion": "1.0",
+    "ModAuthor": "prwockle",
+    "ContactInfo": "https://github.com/prwockle/DFU-Allies",
+    "DFUnity_Version": "1.1.1",
+    "ModDescription": "Pick an Orc by clicking Orsinium and an Imperial by clicking the Imperial Province on the home province map, in place of the More button of Races Framework Redone. The original mods are not modified.",
+    "GUID": "b0bda117-8fdf-47dd-9e1d-2b828d775e09",
+    "Files": [
+        "Assets/Game/Mods/RaceMapPicker/RaceMapPicker.dfmod.json",
+        "Assets/Game/Mods/RaceMapPicker/Scripts/RaceMapPickerMod.cs"
+    ],
+    "Dependencies": [
+        {
+            "Name": "races framework redone",
+            "IsOptional": true,
+            "IsPeer": true
+        }
+    ]
+}

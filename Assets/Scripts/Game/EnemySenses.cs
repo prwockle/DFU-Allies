@@ -197,6 +197,12 @@ namespace DaggerfallWorkshop.Game
         public delegate bool BlockedByIllusionEffectCallback();
         public BlockedByIllusionEffectCallback BlockedByIllusionEffectHandler { get; set; }
 
+        // Co-op: notified when the player calms an enemy, so others can be told
+        public static System.Action<string> CoopOnPacified;
+
+        // Co-op: first time this enemy notices the player. true = handled, skip the language check.
+        public static System.Func<EnemySenses, bool> CoopOnFirstEncounter;
+
         public delegate bool CanSeeTargetCallback(DaggerfallEntityBehaviour target);
         public CanSeeTargetCallback CanSeeTargetHandler { get; set; }
 
@@ -505,8 +511,12 @@ namespace DaggerfallWorkshop.Game
                 {
                     hasEncounteredPlayer = true;
 
+                    // Co-op: some creatures talk first (see CoopParley). true = meeting taken over, skip the usual
+                    // language check.
+                    bool coopParley = CoopOnFirstEncounter != null && CoopOnFirstEncounter(this);
+
                     // Check appropriate language skill to see if player can pacify enemy
-                    if (!questBehaviour && entityBehaviour && motor &&
+                    if (!coopParley && !questBehaviour && entityBehaviour && motor &&
                         (entityBehaviour.EntityType == EntityTypes.EnemyMonster || entityBehaviour.EntityType == EntityTypes.EnemyClass))
                     {
                         DFCareer.Skills languageSkill = enemyEntity.GetLanguageSkill();
@@ -519,6 +529,8 @@ namespace DaggerfallWorkshop.Game
                                 var enemyName = TextManager.Instance.GetLocalizedEnemyName(enemyEntity.MobileEnemy.ID);
                                 var languageSkillName = DaggerfallUnity.Instance.TextProvider.GetSkillName(languageSkill);
                                 DaggerfallUI.AddHUDText(TextManager.Instance.GetLocalizedText("languagePacified").Replace("%e", enemyName).Replace("%s", languageSkillName), 5);
+                                if (CoopOnPacified != null)
+                                    CoopOnPacified(enemyName);
                                 player.TallySkill(languageSkill, 3);    // BCHG: increased skill uses from 1 in classic on success to make raising language skills easier
                             }
                             else if (languageSkill != DFCareer.Skills.Etiquette && languageSkill != DFCareer.Skills.Streetwise)

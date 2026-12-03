@@ -113,7 +113,8 @@ namespace DaggerfallWorkshop.Game
             if (!UpdateSpellCast())
                 return;
 
-            if (Event.current.type.Equals(EventType.Repaint))
+            // Co-op: familiars cast without human hands on screen (the Ancestor still shows its ready gesture)
+            if (Event.current.type.Equals(EventType.Repaint) && (!CoopMod.CoopFamiliar.Active || CoopMod.CoopFamiliar.ShowsHands) && !PlayerProxySync.SeesOwnBody)
             {
                 int frameIndex = frameIndices[currentFrame];
 
@@ -140,6 +141,19 @@ namespace DaggerfallWorkshop.Game
             // Start playing anim
             SetCurrentAnims(elementType);
             currentFrame = 0;
+            coopGestureOnly = false;
+        }
+
+        // Co-op: gesture only - no spell released at its peak (see CoopFamiliar.Possession)
+        bool coopGestureOnly;
+
+        public void CoopPlayGesture(ElementTypes elementType)
+        {
+            if (IsPlayingAnim)
+                return;
+            SetCurrentAnims(elementType);
+            currentFrame = 0;
+            coopGestureOnly = true;
         }
 
         #endregion
@@ -280,12 +294,15 @@ namespace DaggerfallWorkshop.Game
                     currentFrame++;
 
                     // Trigger cast frame
-                    if (currentFrame == releaseFrame)
+                    if (currentFrame == releaseFrame && !coopGestureOnly)
                         RaiseOnReleaseFrameEvent();
 
                     // Handle end of frames
                     if (currentFrame >= frameIndices.Length)
+                    {
                         currentFrame = -1;
+                        coopGestureOnly = false;
+                    }
                 }
 
                 yield return new WaitForSeconds(animSpeed);

@@ -28,6 +28,9 @@ namespace DaggerfallWorkshop.Game
 
         public CityNavigation cityNavigation;
 
+        // Co-op: make this person stop and stand, as they do for the local player
+        public bool CoopForceIdle { get; set; }
+
         // Constants
         const float idleDistance = 2.5f;
         const float movementSpeed = 1.3f;
@@ -223,6 +226,10 @@ namespace DaggerfallWorkshop.Game
 
             bool wantsToStop = playerStandingStill && withinIdleDistance && sheathed && !invisible && !inBeastForm;
 
+            // Co-op: another player is next to this person in their game (see CoopTownSync)
+            if (CoopForceIdle)
+                wantsToStop = true;
+
             // greatly reduce # of calls to AreEnemiesNearby() by short-circuit evaluation
             if (wantsToStop && !GameManager.Instance.AreEnemiesNearby())
                 wantsToStop = true;
@@ -287,6 +294,10 @@ namespace DaggerfallWorkshop.Game
         /// </summary>
         public void ClearMotor()
         {
+            // Co-op: a mobile removed before placement (by co-op or another mod) has no city yet; throwing here also
+            // skipped OnDestroy's FloatingOrigin unsubscribe
+            if (cityNavigation == null)
+                return;
             cityNavigation.ClearFlags(targetNavPosition, CityNavigation.TileFlags.Occupied);
         }
 

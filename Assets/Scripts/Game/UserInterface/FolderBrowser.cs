@@ -95,6 +95,21 @@ namespace DaggerfallWorkshop.Game.UserInterface
             set { confirmEnabled = value; }
         }
 
+        /// <summary>
+        /// Co-op: border colour of the drive, folder and path panels and the confirm button.
+        /// </summary>
+        public Color OutlineColor
+        {
+            get { return folderPanel.Outline.Color; }
+            set
+            {
+                drivePanel.Outline.Color = value;
+                folderPanel.Outline.Color = value;
+                pathPanel.Outline.Color = value;
+                confirmButton.Outline.Color = value;
+            }
+        }
+
         #endregion
 
         #region Constructors

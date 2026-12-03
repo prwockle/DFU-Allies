@@ -112,6 +112,7 @@ namespace DaggerfallWorkshop.Game.Entity
         BluntWeapon = 32,
         Archery = 33,
         CriticalStrike = 34,
+        Leadership = 35,
     }
 
     /// <summary>

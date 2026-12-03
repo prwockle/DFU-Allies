@@ -421,6 +421,9 @@ namespace DaggerfallWorkshop.Game.Questing
             else
                 amount = UnityEngine.Random.Range(rangeLow, rangeHigh + 1);
 
+            // Co-op: gold found dial
+            amount = Formulas.FormulaHelper.CoopGold(amount);
+
             if (amount < 1)
                 amount = 1;
 

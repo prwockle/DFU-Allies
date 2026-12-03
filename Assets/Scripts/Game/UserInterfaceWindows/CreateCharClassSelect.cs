@@ -29,8 +29,10 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
     public class CreateCharClassSelect : DaggerfallListPickerWindow
     {
         const int startClassDescriptionID = 2100;
+        const int originalClassCount = 18;     // Co-op: Daggerfall's own
 
         List<DFCareer> classList = new List<DFCareer>();
+        int fileClassCount;     // Co-op: number of classes from the game's own class files
         DFCareer selectedClass;
         int selectedClassIndex = 0;
 
@@ -55,12 +57,30 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             {
                 for (int i = 0; i < files.Length - 1; i++)
                 {
+                    // Co-op: a class mod's files stay in ARENA2 while the mod isn't installed, and the classes they
+                    // add then have no description or background questions (picking one did nothing). Classes past
+                    // the original 18 are listed only with their text. (Stop at the first without: the list index
+                    // is what finds a class's text.)
+                    if (i >= originalClassCount && DaggerfallUnity.Instance.TextProvider.GetRSCTokens(startClassDescriptionID + i) == null)
+                        break;
+
                     ClassFile classFile = new ClassFile(files[i]);
                     classList.Add(classFile.Career);
                     careerName = TextManager.Instance.GetLocalizedText(classFile.Career.Name);
+                    // Co-op: class file with no name text (one class mod's file under another's strings): show its raw name
+                    if (careerName == "<LocaleText-NotFound>")
+                        careerName = classFile.Career.Name;
                     listBox.AddItem(GrammarManager.grammarProcessor.ProcessGrammar(careerName));
                 }
             }
+            // Co-op: mod classes, after the stock ones (see CoopClasses)
+            fileClassCount = classList.Count;
+            foreach (DFCareer extra in CoopMod.CoopClasses.ExtraClasses())
+            {
+                classList.Add(extra);
+                listBox.AddItem(extra.Name);
+            }
+
             // Last option is for creating custom classes
             listBox.AddItem(TextManager.Instance.GetLocalizedText("Custom"));
 
@@ -81,7 +101,9 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 selectedClass.Name = className; // Ensures any localized display names are assigned after selection from list
                 selectedClassIndex = index;
 
-                TextFile.Token[] textTokens = DaggerfallUnity.Instance.TextProvider.GetRSCTokens(startClassDescriptionID + index);
+                TextFile.Token[] textTokens = index >= fileClassCount
+                    ? CoopMod.CoopClasses.Description(selectedClass)
+                    : DaggerfallUnity.Instance.TextProvider.GetRSCTokens(startClassDescriptionID + index);
                 DaggerfallMessageBox messageBox = new DaggerfallMessageBox(uiManager, this);
                 messageBox.SetTextTokens(textTokens);
                 messageBox.AddButton(DaggerfallMessageBox.MessageBoxButtons.Yes);

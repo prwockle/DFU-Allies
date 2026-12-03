@@ -1,0 +1,22 @@
+{
+    "Version": "1.0",
+    "Sections": [
+        {
+            "Name": "Arrows",
+            "Description": "",
+            "IsAdvanced": false,
+            "Keys": [
+                {
+                    "Min": 0,
+                    "Max": 100,
+                    "Value": 50,
+                    "Name": "Chance",
+                    "Description": "Chance, in percent, that an arrow that hit nobody can be picked up",
+                    "$version": "v1",
+                    "$type": "DaggerfallWorkshop.Game.Utility.ModSupport.ModSettings.SliderIntKey"
+                }
+            ],
+            "$version": "v1"
+        }
+    ]
+}

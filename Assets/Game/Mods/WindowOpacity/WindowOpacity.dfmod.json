@@ -1,0 +1,15 @@
+{
+    "ModTitle": "Window Opacity",
+    "ModVersion": "1.1",
+    "ModAuthor": "prwockle",
+    "ContactInfo": "https://github.com/prwockle/DFU-Allies",
+    "DFUnity_Version": "1.1.1",
+    "ModDescription": "Makes the Character and Inventory screens half see-through (50% opaque), so the world shows through behind them; the Map screen too if you switch it on in the settings. Only the backgrounds and frames fade: the paperdoll, texts, items and map markers stay solid. Opacity and each window can be set in the mod settings.",
+    "GUID": "6c3f1a52-9d7e-4b0a-8f21-3e5a7c9b4d10",
+    "Files": [
+        "Assets/Game/Mods/WindowOpacity/WindowOpacity.dfmod.json",
+        "Assets/Game/Mods/WindowOpacity/modsettings.json",
+        "Assets/Game/Mods/WindowOpacity/Scripts/WindowOpacityMod.cs"
+    ],
+    "Dependencies": []
+}

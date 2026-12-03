@@ -1,0 +1,15 @@
+{
+    "ModTitle": "Helpful Guards",
+    "ModVersion": "1.0",
+    "ModAuthor": "prwockle",
+    "ContactInfo": "https://github.com/prwockle/DFU-Allies",
+    "DFUnity_Version": "1.1.1",
+    "ModDescription": "Street guards come to your help. Stock guards only fight a player who has broken the law and ignore anything else attacking one; with this mod a guard near a hostile enemy is swapped for a real fighter on your side, and returns to the crowd when the danger is gone.",
+    "GUID": "c4c4ceb1-d632-4866-a520-1ad1c25cfe09",
+    "Files": [
+        "Assets/Game/Mods/HelpfulGuards/HelpfulGuards.dfmod.json",
+        "Assets/Game/Mods/HelpfulGuards/modsettings.json",
+        "Assets/Game/Mods/HelpfulGuards/Scripts/HelpfulGuardsMod.cs"
+    ],
+    "Dependencies": []
+}

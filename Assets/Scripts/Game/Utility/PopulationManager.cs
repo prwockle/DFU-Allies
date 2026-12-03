@@ -39,6 +39,9 @@ namespace DaggerfallWorkshop.Game.Utility
 
         bool playerInLocationRange = false;
         int maxPopulation = 0;
+
+        // Co-op: fraction of normal population this game spawns itself (see CoopTownSync)
+        public static float CoopPopulationScale = 1f;
         float updateTimer = 0;
 
         FactionFile.FactionRaces populationRace;
@@ -251,6 +254,19 @@ namespace DaggerfallWorkshop.Game.Utility
         // Returns -1 if no free item could be found or created
         int GetNextFreePoolItem()
         {
+            // Co-op: grouped players each bring a smaller crowd
+            if (CoopPopulationScale < 1f)
+            {
+                int activeCount = 0;
+                for (int i = 0; i < populationPool.Count; i++)
+                {
+                    if (populationPool[i].active)
+                        activeCount++;
+                }
+                if (activeCount >= Mathf.Max(1, Mathf.RoundToInt(maxPopulation * CoopPopulationScale)))
+                    return -1;
+            }
+
             // Look for an available inactive pool item
             for (int i = 0; i < populationPool.Count; i++)
             {

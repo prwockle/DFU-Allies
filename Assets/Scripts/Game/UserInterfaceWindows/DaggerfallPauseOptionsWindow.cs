@@ -13,6 +13,7 @@ using UnityEngine;
 using System;
 using DaggerfallWorkshop.Game.UserInterface;
 using DaggerfallWorkshop.Utility.AssetInjection;
+using CoopMod;
 
 namespace DaggerfallWorkshop.Game.UserInterfaceWindows
 {
@@ -37,6 +38,12 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
         protected DaggerfallHUD hud;
         protected TextLabel versionTextLabel;
         protected PauseOptionsDropdown dropdown;
+        protected Button changeSkinButton;
+        protected Button coopSaveButton;
+        protected Button coopLoadButton;
+        protected Button coopVoiceButton;
+        protected Button coopRulesButton;
+        protected Button coopNetworkButton;
 
         protected readonly Color versionTextColor = new Color(0.75f, 0.75f, 0.75f, 1);
         protected readonly Color versionShadowColor = new Color(0.15f, 0.15f, 0.15f, 1);
@@ -150,6 +157,85 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             versionTextLabel.ShadowPosition = Vector2.one;
             versionTextLabel.HorizontalAlignment = HorizontalAlignment.Right;
             ParentPanel.Components.Add(versionTextLabel);
+
+            // Co-op buttons: always created here (Setup() runs once per window lifetime, so gating on
+            // CoopSkins.IsNetworked here could miss a session that starts a moment later). Visibility is
+            // refreshed in OnPush() every time the window opens.
+            // Plain stone buttons (see CoopUi) at 2/3 of the stone picture's size, proportions kept: a pair stacked
+            // on each side of the options panel, NETWORK and RULES side by side under it
+            const float coopWidth = 74f / 1.5f;
+            const float coopHeight = 25f / 1.5f;
+            const float coopGap = 3f;       // between the buttons and the panel; the buttons touch each other
+            float panelLeft = (NativePanel.Size.x - optionsPanel.Size.x) * 0.5f;
+            float panelRight = panelLeft + optionsPanel.Size.x;
+            float pairTop = optionsPanel.Position.y + (optionsPanel.Size.y - coopHeight * 2f) * 0.5f;
+            float leftX = panelLeft - coopGap - coopWidth;
+            float rightX = panelRight + coopGap;
+            float bottomY = optionsPanel.Position.y + optionsPanel.Size.y + coopGap;
+            float bottomX = NativePanel.Size.x * 0.5f - coopWidth;
+
+            changeSkinButton = CoopPauseButton(new Rect(leftX, pairTop, coopWidth, coopHeight), "APPEARANCE");
+            changeSkinButton.OnMouseClick += ChangeSkinButton_OnMouseClick;
+
+            coopVoiceButton = CoopPauseButton(new Rect(leftX, pairTop + coopHeight, coopWidth, coopHeight), "VOICE SETTINGS");
+            coopVoiceButton.OnMouseClick += CoopVoiceButton_OnMouseClick;
+
+            coopSaveButton = CoopPauseButton(new Rect(rightX, pairTop, coopWidth, coopHeight), "CO-OP SAVE");
+            coopSaveButton.OnMouseClick += CoopSaveButton_OnMouseClick;
+
+            coopLoadButton = CoopPauseButton(new Rect(rightX, pairTop + coopHeight, coopWidth, coopHeight), "CO-OP LOAD");
+            coopLoadButton.OnMouseClick += CoopLoadButton_OnMouseClick;
+
+            // Hosting and joining (Mirror's own menu is no longer drawn over this screen)
+            coopNetworkButton = CoopPauseButton(new Rect(bottomX, bottomY, coopWidth, coopHeight), "NETWORK");
+            coopNetworkButton.OnMouseClick += (sender, position) =>
+            {
+                DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
+                uiManager.PushWindow(new CoopMod.CoopConnectWindow(uiManager));
+            };
+
+            coopRulesButton = CoopPauseButton(new Rect(bottomX + coopWidth, bottomY, coopWidth, coopHeight), "CO-OP RULES");
+            coopRulesButton.OnMouseClick += (sender, position) =>
+            {
+                DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
+                uiManager.PushWindow(new CoopRulesWindow(uiManager, this));
+            };
+
+            RefreshCoopButtonVisibility();
+        }
+
+        // A co-op button: plain stone, its words shrunk to fit if they must
+        private Button CoopPauseButton(Rect rect, string text)
+        {
+            Button button = CoopMod.CoopUi.AddButton(rect, NativePanel);
+            button.Label.Text = text;
+            button.Label.TextScale = 0.7f;
+            if (button.Label.TextWidth > rect.width - 4f)
+                button.Label.TextScale = 0.7f * (rect.width - 4f) / button.Label.TextWidth;
+            return button;
+        }
+
+        private void RefreshCoopButtonVisibility()
+        {
+            bool networked = CoopSkins.IsNetworked;
+            if (changeSkinButton != null)
+            {
+                // A familiar keeps its own skin; its button opens its menu: who to follow, and its colours
+                changeSkinButton.Enabled = networked;
+                changeSkinButton.Label.Text = CoopMod.CoopFamiliar.Active ? CoopMod.CoopFamiliar.Word.ToUpper() : "APPEARANCE";
+            }
+            if (coopSaveButton != null)
+                coopSaveButton.Enabled = networked;
+            if (coopLoadButton != null)
+                coopLoadButton.Enabled = networked;
+            if (coopVoiceButton != null)
+                coopVoiceButton.Enabled = networked;
+            if (coopRulesButton != null)
+            {
+                // The dials are for playing alone too
+                coopRulesButton.Enabled = true;
+                coopRulesButton.Label.Text = networked ? "CO-OP RULES" : "RULES";
+            }
         }
 
         public override void OnPush()
@@ -161,6 +247,8 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             hud = DaggerfallUI.Instance.DaggerfallHUD;
             if (fullScreenTick != null)
                 fullScreenTick.Enabled = !DaggerfallUnity.Settings.LargeHUD;
+
+            RefreshCoopButtonVisibility();
         }
 
         public override void Update()
@@ -266,6 +354,9 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 saveSettings = true;
         }
 
+        // Co-op: set by the mod. Returns true when it took EXIT (left the session, queued the title menu)
+        public static System.Func<bool> CoopQuitToMenu;
+
         private void ExitButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
         {
             DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
@@ -281,6 +372,13 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             {
                 if (saveSettings)
                     DaggerfallUnity.Settings.SaveSettings();
+
+                // Co-op: EXIT leaves the session and goes back to the title menu; its own EXIT closes the game
+                if (CoopQuitToMenu != null && CoopQuitToMenu())
+                {
+                    CancelWindow();
+                    return;
+                }
 
                 DaggerfallUI.PostMessage(DaggerfallUIMessages.dfuiExitGame);
                 CancelWindow();
@@ -334,6 +432,33 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             headBobbingTick.Enabled = DaggerfallUnity.Settings.HeadBobbing;
             if (!saveSettings)
                 saveSettings = true;
+        }
+
+        private void ChangeSkinButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        {
+            DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
+            if (CoopMod.CoopFamiliar.Active)
+                uiManager.PushWindow(new CoopMod.FamiliarMenuWindow(uiManager));
+            else
+                uiManager.PushWindow(new CoopMod.SkinSelectWindow(uiManager));
+        }
+
+        private void CoopSaveButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        {
+            DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
+            CoopMod.CoopWorldState.PauseMenuCoopSave();
+        }
+
+        private void CoopLoadButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        {
+            DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
+            CoopMod.CoopWorldState.PauseMenuCoopLoad();
+        }
+
+        private void CoopVoiceButton_OnMouseClick(BaseScreenComponent sender, Vector2 position)
+        {
+            DaggerfallUI.Instance.PlayOneShot(SoundClips.ButtonClick);
+            uiManager.PushWindow(new CoopMod.VoiceSettingsWindow(uiManager));
         }
 
         #endregion

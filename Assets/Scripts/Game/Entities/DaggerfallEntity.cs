@@ -310,8 +310,14 @@ namespace DaggerfallWorkshop.Game.Entity
             return SetHealth(currentHealth + amount);
         }
 
+        // Co-op: rescales any health loss before it applies (host difficulty dials)
+        public static Func<DaggerfallEntity, int, int> CoopScaleHealthLoss;
+
         public int DecreaseHealth(int amount)
         {
+            if (CoopScaleHealthLoss != null)
+                amount = CoopScaleHealthLoss(this, amount);
+
             // Allow an active shield effect to mitigate incoming damage from all sources
             // Testing classic shows that Shield will mitigate physical, magical, and fall damage
             if (EntityBehaviour)

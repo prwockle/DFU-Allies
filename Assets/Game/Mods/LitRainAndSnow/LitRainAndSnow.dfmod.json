@@ -1,0 +1,15 @@
+{
+    "ModTitle": "Lit Rain and Snow",
+    "ModVersion": "1.0",
+    "ModAuthor": "prwockle",
+    "ContactInfo": "https://github.com/prwockle/DFU-Allies",
+    "DFUnity_Version": "1.1.1",
+    "ModDescription": "Rain and snow are lit by their surroundings. Daggerfall Unity draws them with an unlit material, so at midnight in a storm every drop shines like noon; this mod scales their colour by the light where you stand (sun, moon, weather, lightning, your own torch). They never vanish completely.",
+    "GUID": "21dcae0a-4bf8-47da-ac05-db93a484ce70",
+    "Files": [
+        "Assets/Game/Mods/LitRainAndSnow/LitRainAndSnow.dfmod.json",
+        "Assets/Game/Mods/LitRainAndSnow/modsettings.json",
+        "Assets/Game/Mods/LitRainAndSnow/Scripts/LitRainAndSnowMod.cs"
+    ],
+    "Dependencies": []
+}

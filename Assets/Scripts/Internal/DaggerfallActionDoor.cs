@@ -17,6 +17,7 @@ using DaggerfallWorkshop.Game.UserInterfaceWindows;
 using DaggerfallWorkshop.Game.Entity;
 using DaggerfallWorkshop.Game.Formulas;
 using DaggerfallWorkshop.Game.Utility;
+using CoopMod;
 
 namespace DaggerfallWorkshop
 {
@@ -128,6 +129,14 @@ namespace DaggerfallWorkshop
         {
             if (IsMoving)
                 return;
+
+            // Co-op: open/close goes through the host so every player sees the same door.
+            // Doors still locked here aren't requested: they stay shut with the usual message.
+            if (activatedByPlayer && Mirror.NetworkClient.active && CoopWorldState.Instance != null && !(IsClosed && IsLocked))
+            {
+                CoopWorldState.Instance.RequestToggleDoor(this);
+                return;
+            }
 
             if (IsOpen)
                 Close(OpenDuration, activatedByPlayer);

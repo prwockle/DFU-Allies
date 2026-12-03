@@ -283,6 +283,10 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
             // Players can have fast travel benefit from guild memberships
             travelTimeTotalMins = GameManager.Instance.GuildManager.FastTravel(travelTimeTotalMins);
 
+            // Co-op: a spirit's journey takes no time and costs nothing
+            if (CoopMod.CoopFamiliar.TravelsFree)
+                travelTimeTotalMins = 0;
+
             int travelTimeDaysTotal = (travelTimeTotalMins / 1440);
 
             // Classic always adds 1. For DF Unity, only add 1 if there is a remainder to round up.
@@ -463,7 +467,10 @@ namespace DaggerfallWorkshop.Game.UserInterfaceWindows
                 return;
             }
             
-            doFastTravel = true; // initiate fast travel (Update() function will perform fast travel when this flag is true)
+            System.Action begin = () => { doFastTravel = true; };
+
+            if (!TimeAdvanceGate.TryIntercept(TimeAdvanceGate.Kind.Travel, (int)endPos.X, (int)endPos.Y, begin))
+                begin();
         }
 
         private void DeductFastTravelGold()

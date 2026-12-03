@@ -151,8 +151,14 @@ namespace DaggerfallWorkshop.Game.Utility.ModSupport
             if (Directory.Exists(ModDirectory))
             {
                 FindModsFromDirectory();
-                LoadModSettings();
+                // Co-op: no saved order yet (first start with a new mod set): put each mod after its declared
+                // dependencies instead of alphabetical order
+                if (!LoadModSettings())
+                    AutoSortMods();
                 SortMods();
+
+                // Co-op: and on later starts, if a newly added mod sits ahead of its dependencies
+                CoopMod.CoopMods.FixOrderIfNeeded();
             }
             else
             {
