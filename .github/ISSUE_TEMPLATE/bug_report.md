@@ -10,7 +10,7 @@ assignees: ''
 **Please don't file bug reports here.** Send them one of these ways instead:
 
 - Email: perrowack@pm.me
-- Discord: https://discord.gg/2r5GaBkjx3
+- Discord DM: https://discord.com/users/103656897713807360
 
 **What to send**
 
