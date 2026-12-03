@@ -438,9 +438,7 @@ https://github.com/prwockle/DFU-Allies
 
 
 
-To discuss this mod, report bugs, or make suggestions for new features, visit our discord server!
+To discuss this mod, report bugs, or make suggestions for new features, drop me an email or a DM!
 
-https://discord.gg/2r5GaBkjx3
-
-perrowack@pm.me
+<a href="mailto:perrowack@pm.me">Email</a> / <a href="https://discord.com/users/103656897713807360">Discord</a>
 
