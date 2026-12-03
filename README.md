@@ -386,7 +386,7 @@ Mods that were made for \& are included in Iliac Bay Allies:
 * One crash to desktop has been seen, on entering a large dungeon after fast travel. It has not happened again and its cause is unknown. Save often with **CO-OP SAVE**.
 * If the host vanishes without closing the connection (power or network loss), others only notice after a time-out.
 
-Found a bug? Open an [issue](https://github.com/prwockle/DFU-Allies/issues) and attach `Player.log` from `%USERPROFILE%\AppData\LocalLow\prwockle\Daggerfall - Iliac Bay Allies\` (copy it before starting the game again; for problems between players, attach each player's). You can also email perrowack@pm.me for bug reports.
+Found a bug? Email perrowack@pm.me or tell us on our [Discord](https://discord.gg/2r5GaBkjx3), and attach `Player.log` from `%USERPROFILE%\AppData\LocalLow\prwockle\Daggerfall - Iliac Bay Allies\` (copy it before starting the game again; for problems between players, attach each player's).
 
 
 
