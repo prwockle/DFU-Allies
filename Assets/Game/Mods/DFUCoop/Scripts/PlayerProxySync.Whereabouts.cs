@@ -89,8 +89,8 @@ public partial class PlayerProxySync
         worldFrame = frame;
     }
 
-    // Seen once: another player drawn under the ground outdoors, cause unknown. From the local player's
-    // update, write down both games' numbers when it happens.
+    // From the local player's update: when a remote player is drawn below the terrain outdoors, log both
+    // games' numbers.
     private float nextSunkLook;
 
     private void LogIfSunk()

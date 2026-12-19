@@ -293,7 +293,7 @@ namespace CoopMod
             tracked.Clear();
             pendingDespawns.Clear();
 
-            // (With the place's name and map square: the last such line in a log says where a crash happened)
+            // (With the place's name and map square)
             if (area != "" || newKey != "")
                 Debug.Log($"[CoopEnemySync] Area '{area}' -> '{newKey}'{PlaceName()}.");
 

@@ -1,5 +1,5 @@
 ==========================================================================================
-  Daggerfall: Iliac Bay Allies  -  version 1.0
+  Daggerfall: Iliac Bay Allies  -  version 1.1
   Co-operative multiplayer for Daggerfall Unity 1.1.1
 ==========================================================================================
 
@@ -168,6 +168,10 @@
     Famous Faces of the Iliac Bay ......... FFIBFlatReplacements.json  ->  StreamingAssets\FlatReplacements\
     Vanilla Friendly Spell Icons .......... VanillaFriendlyIcons.PNG and .txt  ->  StreamingAssets\SpellIcons\
     Vanilla Clothing Reworked ............. its texture files  ->  StreamingAssets\Textures\
+    Dynamic Music ......................... its Sound\DynMusic folder  ->  StreamingAssets\Sound\
+    Parallax Dungeon Doors ................ its ParallaxDungeonDoor folder  ->  StreamingAssets\Textures\
+    Regional NPCs ......................... FlatReplacements files for your texture mods (_Vanilla, _DET, _RMB)
+                                            ->  StreamingAssets\FlatReplacements\
 
   (StreamingAssets here is the folder inside DFU Allies_Data, as above.)
 
@@ -403,6 +407,7 @@
 
     Advanced Wilderness Encounters ............ Harbinger451 ..................... N 671
     Ambient Text .............................. Regnier .......................... N 303
+    Aquatic Sprites ........................... Cliffworms ....................... N 276
     Archaeologists ............................ Hazelnut ......................... G ajrb/dfunity-mods
     Background Question And History Fixes ..... Harbinger451 ..................... N 436
     Basic Roads ............................... Hazelnut ......................... G ajrb/dfunity-mods
@@ -410,6 +415,7 @@
     Beautiful Cities - Archaeologists Patch ... carademono & Hazelnut ............ N 720
     Beautiful Villages of Daggerfall .......... carademono ....................... N 566
     Beautiful Villages - Archaeologists Patch . carademono & Hazelnut ............ N 566
+    Better Ambience ........................... Joshua Steinhauer ................ N 139
     Bloodfall ................................. Kamer ............................ N 325
     Classes Expanded .......................... Harbinger451 ..................... N 462
     Classes Redone ............................ Harbinger451 ..................... N 446
@@ -426,7 +432,10 @@
     DIEP - Rosy's Resources ................... RosyTheRascal, PRAEst76,
                                                 BenGamey974 & AlexanderSig ....... N 1053
     Diverse Weapons ........................... RealAKP .......................... N 242
+    Dramatic Deaths ........................... RedRoryOTheGlen .................. N 984
+    Dual Wield ................................ GloomWOLF ........................ N 1521
     Dungeons of Daggerfall .................... Kamer and Diema .................. N 1272
+    Dynamic Music ............................. numidium3rd ...................... N 425
     Dynamic Skies ............................. BadLuckBurt and carademono ....... N 376
     Dynamic Skies - Pixel Edition ............. carademono ....................... N 376
     Famous Faces of the Iliac Bay ............. Cliffworms ....................... N 229
@@ -439,7 +448,6 @@
     Guaranteed Ingredient Lootdrops ........... Kamer ............................ N 680
     Handheld Torches .......................... RedRoryOTheGlen .................. N 780
     Harvestable Crops ......................... TheLacus ......................... N 41
-    Hidden Map Locations ...................... Macadaynu ........................ N 265
     Immersive Footsteps ....................... Kirk.O ........................... N 706
     Imperial Race ............................. WilhelmBlack ..................... N 841
     Improved Interior Lighting ................ ShortBeard ....................... N 144
@@ -451,18 +459,22 @@
     Low Poly Skakmat .......................... Sam the Salmon ................... N 501
     Low Poly Trees ............................ SquidKamer ....................... N 380
     Map Hours ................................. Arshvir Goraya ................... N 796
+    Masquerade Framework ...................... adamwasstolen .................... N 1491
+    Masquerade Masks .......................... adamwasstolen .................... N 1491
     Meaner Monsters ........................... Ralzar ........................... N 69
     Monster University ........................ DunnyOfPenwick ................... N 728
     New Paintings ............................. PRAEst76 ......................... N 417
-    Nine's Tojay-raht ......................... Ninelan .......................... N 264
+    Nine's Suthay-raht ........................ Ninelan .......................... N 278
     Orc Race Redone ........................... JohnDoom and Gilo, maintained
                                                 by 13thsyndication ............... N 326
+    Parallax Dungeon Doors .................... Excoriated ....................... N 988
     Physical Combat And Armor Overhaul ........ Kirk.O ........................... N 76
     Quest Actions Extension ................... Jagget ........................... N 677
     Quest Pack 1 .............................. Jehuty ........................... N 2
     Races Framework Redone .................... Miri R + John Doom ............... N 326
     Readied Spellcasting Hands ................ jefetienne ....................... N 91
     Real Grass ................................ Uncanny_Valley, TheLacus ......... N 20
+    Regional NPCs ............................. WilhelmBlack ..................... N 668
     Retro-Frame ............................... DunnyOfPenwick ................... N 586
     RMB Resource Pack ......................... asset creators, maintained by
                                                 carademono ....................... N 528

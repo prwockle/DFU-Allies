@@ -272,6 +272,8 @@ Every mod belongs to its author. Co-op support is done from the outside; none of
 |[Location Loader](https://github.com/KABoissonneault/DFU-LocationLoader)|KABoissonneault||
 |[Locked Loot Containers](https://github.com/magicono43/DFU-Mod_Locked-Loot-Containers)|Kirk.O|Recommended; made for v1.05|
 |[Low Poly Trees](https://www.nexusmods.com/daggerfallunity/mods/380)|SquidKamer||
+|[Masquerade Framework](https://www.nexusmods.com/daggerfallunity/mods/1491)|adamwasstolen|Needed by Masquerade Masks|
+|[Masquerade Masks](https://www.nexusmods.com/daggerfallunity/mods/1491)|adamwasstolen|Needs Masquerade Framework|
 |[Meaner Monsters](https://www.nexusmods.com/daggerfallunity/mods/69)|Ralzar||
 |[Monster University](https://www.nexusmods.com/daggerfallunity/mods/728)|DunnyOfPenwick||
 |[New Paintings](https://www.nexusmods.com/daggerfallunity/mods/417)|PRAEst76||
@@ -300,7 +302,9 @@ Every mod belongs to its author. Co-op support is done from the outside; none of
 |Mod|By|Notes|
 |-|-|-|
 |[Ambient Text](https://www.nexusmods.com/daggerfallunity/mods/303)|Regnier||
+|[Aquatic Sprites](https://www.nexusmods.com/daggerfallunity/mods/276)|Cliffworms||
 |[Background Question And History Fixes](https://www.nexusmods.com/daggerfallunity/mods/436)|Harbinger451|Loose files|
+|[Better Ambience](https://www.nexusmods.com/daggerfallunity/mods/139)|Joshua Steinhauer|Footsteps replace the game's, as Immersive Footsteps' do: use one of them|
 |[Bloodfall](https://www.nexusmods.com/daggerfallunity/mods/325)|Kamer||
 |[Classes Expanded](https://www.nexusmods.com/daggerfallunity/mods/462)|Harbinger451|Loose files|
 |[Classes Redone](https://www.nexusmods.com/daggerfallunity/mods/446)|Harbinger451|Loose files|
@@ -308,20 +312,24 @@ Every mod belongs to its author. Co-op support is done from the outside; none of
 |[Combat Log](https://www.nexusmods.com/daggerfallunity/mods/881)|RedRoryOTheGlen||
 |[Convenient Quest Log](https://www.nexusmods.com/daggerfallunity/mods/189)|Macadaynu, updated by Jagget||
 |[Daggerfall Harmony](https://www.nexusmods.com/daggerfallunity/mods/1192)|Sin of Pride|A library some mods need|
+|[Dramatic Deaths](https://www.nexusmods.com/daggerfallunity/mods/984)|RedRoryOTheGlen|Each enemy's death plays out in the game that runs it|
+|[Dual Wield](https://www.nexusmods.com/daggerfallunity/mods/1521)|GloomWOLF|Other players see only the main-hand weapon|
+|[Dynamic Music](https://www.nexusmods.com/daggerfallunity/mods/425)|numidium3rd|Loose files|
 |[Dynamic Skies (and Pixel Edition)](https://www.nexusmods.com/daggerfallunity/mods/376)|BadLuckBurt and carademono||
 |[Famous Faces of the Iliac Bay](https://www.nexusmods.com/daggerfallunity/mods/229)|Cliffworms|Needs NPC Flat Replacer, Expanded Textures, RMB Resource Pack|
 |[First-Person-Lighting](https://www.nexusmods.com/daggerfallunity/mods/719)|DunnyOfPenwick|Recommended|
-|[Hidden Map Locations](https://www.nexusmods.com/daggerfallunity/mods/265)|Macadaynu||
 |[Immersive Footsteps](https://www.nexusmods.com/daggerfallunity/mods/706)|Kirk.O||
 |[Imperial Race](https://www.nexusmods.com/daggerfallunity/mods/841)|WilhelmBlack|Needs Races Framework Redone|
 |[Improved Interior Lighting](https://www.nexusmods.com/daggerfallunity/mods/144)|ShortBeard||
 |[Low Poly Skakmat](https://www.nexusmods.com/daggerfallunity/mods/501)|Sam the Salmon||
 |[Map Hours](https://www.nexusmods.com/daggerfallunity/mods/796)|Arshvir Goraya||
-|[Nine's Tojay-raht](https://www.nexusmods.com/daggerfallunity/mods/264)|Ninelan|Two colours; use one|
+|[Nine's Suthay-raht](https://www.nexusmods.com/daggerfallunity/mods/278)|Ninelan||
 |[Orc Race Redone](https://www.nexusmods.com/daggerfallunity/mods/326)|JohnDoom and Gilo, maintained by 13thsyndication|Needs Races Framework Redone|
+|[Parallax Dungeon Doors](https://www.nexusmods.com/daggerfallunity/mods/988)|Excoriated|Loose files|
 |[Races Framework Redone](https://www.nexusmods.com/daggerfallunity/mods/326)|Miri R + John Doom||
 |[Readied Spellcasting Hands](https://www.nexusmods.com/daggerfallunity/mods/91)|jefetienne||
 |[Real Grass](https://www.nexusmods.com/daggerfallunity/mods/20)|Uncanny\_Valley, TheLacus||
+|[Regional NPCs](https://www.nexusmods.com/daggerfallunity/mods/668)|WilhelmBlack|Needs NPC Flat Replacer; loose files|
 |[Retro-Frame](https://www.nexusmods.com/daggerfallunity/mods/586)|DunnyOfPenwick|Recommended|
 |[Scrollable Interaction Modes](https://www.nexusmods.com/daggerfallunity/mods/505)|Kirk.O||
 |[Shield Widget](https://www.nexusmods.com/daggerfallunity/mods/733)|RedRoryOTheGlen||
@@ -351,6 +359,9 @@ Some mods have loose files that are copied by hand (`StreamingAssets` below is t
 |Famous Faces of the Iliac Bay|`FFIBFlatReplacements.json`|`StreamingAssets\FlatReplacements\`|
 |Vanilla Friendly Spell Icons|`VanillaFriendlyIcons.PNG` and `.txt`|`StreamingAssets\SpellIcons\`|
 |Vanilla Clothing Reworked|its texture files|`StreamingAssets\Textures\`|
+|Dynamic Music|its `Sound\DynMusic` folder|`StreamingAssets\Sound\`|
+|Parallax Dungeon Doors|its `ParallaxDungeonDoor` folder|`StreamingAssets\Textures\`|
+|Regional NPCs|the `FlatReplacements` files for the texture mods you have (`_Vanilla`, `_DET`, `_RMB`)|`StreamingAssets\FlatReplacements\`|
 
 
 

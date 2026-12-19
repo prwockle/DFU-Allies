@@ -613,8 +613,8 @@ public partial class PlayerProxySync
             }
             catch (System.Exception e)
             {
-                // Some skins lack frames for some states (seen with Spell).
-                // Log once, fall back to Move/Idle instead of crashing.
+                // Some skins lack frames for some states (e.g. Spell).
+                // Log once, fall back to Move/Idle.
                 Debug.LogWarning($"[PlayerProxySync] ChangeEnemyState({wanted}) failed for skin {skinKey}: {e.Message}");
                 lastSkinState = moving ? MobileStates.Move : MobileStates.Idle;
                 actionStateUntil = -1f;

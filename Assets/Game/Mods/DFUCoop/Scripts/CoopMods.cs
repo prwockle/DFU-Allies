@@ -23,7 +23,7 @@ namespace CoopMod
     // saved and applied through a restart.
     public static class CoopMods
     {
-        // Co-op fit. Judged from mod descriptions, not play; correct as testing shows otherwise.
+        // Co-op fit
         public enum Fit : byte
         {
             Personal,   // affects only this player's view or play: per-player choice
@@ -147,15 +147,23 @@ namespace CoopMod
             Add("Harmony", Fit.Personal, nexus + "1192", "A code library that some other mods need.", new[] { "daggerfall.harmony", "daggerfall harmony" });
             Add("Climbing Overhaul", Fit.Personal, nexus + "1356");
             Add("True Billboard Pitch", Fit.Personal, nexus + "1203", null, new[] { "truebillboardpitch" });
-            Add("Hidden Map Locations", Fit.Personal, nexus + "265");
             Add("SphincterVision Colors for Men", Fit.Personal, nexus + "1054");
             Add("SphincterVision Colors for Women", Fit.Personal, nexus + "1054");
-            Add("Nine's Tojay-raht", Fit.Personal, nexus + "264", "Comes in two colours; use one.", new[] { "nine's tojay-raht - tan", "nine's tojay-raht - black", "nines tojay-raht" });
+            Add("Nine's Suthay-raht", Fit.Personal, nexus + "278", null, new[] { "nine's suthay-raht - morrowind" });
             Add("Vanilla Clothing Reworked", Fit.Personal, nexus + "1384", "Loose texture files, copied in by hand.").Loose = true;
+            Add("Better Ambience", Fit.Personal, nexus + "139", "Its footsteps replace the game's, as Immersive Footsteps' do: turn one of the two off in its settings.");
+            Add("Dynamic Music", Fit.Personal, nexus + "425", looseFiles);
+            Add("Dual Wield", Fit.Personal, nexus + "1521", "Other players see only the main-hand weapon.");
+            Add("Dramatic Deaths", Fit.Personal, nexus + "984", "Each enemy's death plays out in the game that runs it; the others see it fall once that game is done.");
+            Add("Aquatic Sprites", Fit.Personal, nexus + "276");
+            Add("Parallax Dungeon Doors", Fit.Personal, nexus + "988", looseFiles);
+            Add("Regional NPCs", Fit.Personal, nexus + "668", "Needs NPC Flat Replacer. Loose flat replacement files come in sets by texture mod: copy those for the mods you have (Vanilla, DET, RMB).", new[] { "regional npcs - resources" });
 
             // New wearables and creature behaviour: same for everyone, since items change hands and each enemy
             // runs in one player's game
             Add("Cloth Hats and Gloves", Fit.Shared, nexus + "1264");
+            Add("Masquerade Framework", Fit.Shared, nexus + "1491", "Needed by Masquerade Masks.");
+            Add("Masquerade Masks", Fit.Shared, nexus + "1491", "New items. Needs Masquerade Framework.");
             Add("Tamriel Atelier", Fit.Shared, nexus + "1291");
             Add("Tamriel Atelier - Sprites (Female)", Fit.Shared, nexus + "1291", null, null, new[] { "Tamriel Atelier" });
             Add("Tamriel Atelier - Sprites (Male)", Fit.Shared, nexus + "1291", null, null, new[] { "Tamriel Atelier" });

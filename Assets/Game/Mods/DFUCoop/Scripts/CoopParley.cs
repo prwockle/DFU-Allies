@@ -74,7 +74,7 @@ namespace CoopMod
             return null;
         }
 
-        // Disabled for now; true re-enables.
+        // Master switch
         public static bool Enabled = false;
 
         [RuntimeInitializeOnLoadMethod]

@@ -51,7 +51,7 @@ public partial class PlayerProxySync : NetworkBehaviour
     public bool realtimeMenus = true;
 
     // Matched by runtime type NAME so a wrong guess can't break compilation.
-    // Names appear in "Top window:" in [PlayerProxySync] log lines - extend as more windows get tested.
+    // Names appear in "Top window:" in [PlayerProxySync] log lines.
     private static readonly HashSet<string> RealtimeWindowNames = new HashSet<string>
     {
         "DaggerfallCharacterSheetWindow",
@@ -513,7 +513,7 @@ public partial class PlayerProxySync : NetworkBehaviour
         {
             UpdateVanity();
             UpdateShoulder();
-            CoopHandsHider.Apply(SeesOwnBody);
+            CoopHandsHider.Apply(SeesOwnBody || CoopFamiliar.HandsTied);
             UpdateDownedView();
             if (realPlayerTransform != null)
                 UpdateOwnShadow();

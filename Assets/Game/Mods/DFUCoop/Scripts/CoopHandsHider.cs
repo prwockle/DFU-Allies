@@ -6,12 +6,15 @@ using UnityEngine;
 namespace CoopMod
 {
     // First-person hands, weapons and shields that other mods draw over the game on their own, not through
-    // FPSWeapon: put away while the player sees their own body (vanity camera, shoulder view).
+    // FPSWeapon: put away while the player sees their own body (vanity camera, shoulder view) or has no hands
+    // for weapons (familiars).
     //
     //  - Weapon Widget (FPSWeaponClone): its own copy of the first-person weapon, with a ShowWeapon switch.
     //  - Shield Widget: the shield on the left, with a flag for third-person cameras.
     //  - Handheld Torches: the torch in hand, same kind of flag.
     //  - Readied Spellcasting Hands: both hands while a spell is ready (no switch: its script is turned off).
+    //  - Dual Wield (OffHandFPSWeapon): the off-hand weapon or fist (no switch: script turned off; its swings
+    //    run as a coroutine, which keeps going).
     //
     // Found by name with reflection; a mod that isn't there, or looks different, is left alone.
     public static class CoopHandsHider
@@ -45,9 +48,15 @@ namespace CoopMod
             new Target("HandheldTorches", "isInThirdPerson", true),
         };
 
-        const string readiedHands = "DaggerfallWorkshop.Game.Modded_FPSSpellCasting_Ready";
+        // Scripts with no switch of their own, turned off while hidden
+        static readonly string[] switchedOffTypes =
+        {
+            "DaggerfallWorkshop.Game.Modded_FPSSpellCasting_Ready",     // Readied Spellcasting Hands
+            "DualWield.OffHandFPSWeapon",
+        };
 
         static bool hidden;
+        static float nextRescan;
         static readonly List<Switched> switched = new List<Switched>();
         static readonly List<Behaviour> turnedOff = new List<Behaviour>();
 
@@ -55,7 +64,22 @@ namespace CoopMod
         public static void Apply(bool hide)
         {
             if (hide == hidden)
+            {
+                // A mod may build its drawer later (Dual Wield, a second weapon equipped while hidden)
+                if (hide && Time.unscaledTime >= nextRescan)
+                {
+                    nextRescan = Time.unscaledTime + 2f;
+                    try
+                    {
+                        TurnOff();
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning("[CoopHandsHider] " + e.Message);
+                    }
+                }
                 return;
+            }
             hidden = hide;
 
             try
@@ -108,10 +132,22 @@ namespace CoopMod
                 }
             }
 
-            Type readiedType = FindType(readiedHands);
-            if (readiedType != null && typeof(Behaviour).IsAssignableFrom(readiedType))
+            TurnOff();
+            nextRescan = Time.unscaledTime + 2f;
+
+            Debug.Log("[CoopHandsHider] put away " + switched.Count + " first-person drawer(s) from other mods, turned off " + turnedOff.Count);
+        }
+
+        // Turns off every drawer in switchedOffTypes that is still on
+        static void TurnOff()
+        {
+            foreach (string name in switchedOffTypes)
             {
-                foreach (UnityEngine.Object found in UnityEngine.Object.FindObjectsOfType(readiedType))
+                Type type = FindType(name);
+                if (type == null || !typeof(Behaviour).IsAssignableFrom(type))
+                    continue;
+
+                foreach (UnityEngine.Object found in UnityEngine.Object.FindObjectsOfType(type))
                 {
                     Behaviour behaviour = found as Behaviour;
                     if (behaviour != null && behaviour.enabled)
@@ -121,8 +157,6 @@ namespace CoopMod
                     }
                 }
             }
-
-            Debug.Log("[CoopHandsHider] put away " + switched.Count + " first-person drawer(s) from other mods, turned off " + turnedOff.Count);
         }
 
         static void Show()
