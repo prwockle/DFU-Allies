@@ -1,7 +1,7 @@
 # ***DAGGERFALL: ILIAC BAY ALLIES***
 
-<!-- IMAGE: banner or title screenshot -->
-
+[title]
+[screenshot1][screenshot2]
 
 
 A stylistic, 'close-to-purist' approach to co-operative multiplayer for Daggerfall Unity 1.1.1. Explore the Iliac Bay together: the same dungeons, enemies, loot, quests, doors and towns, with proximity voice chat. This mod was designed to seem like an official expansion pack to the original game (rather than a grand MMO that uses Daggerfall assets).
@@ -9,19 +9,22 @@ A stylistic, 'close-to-purist' approach to co-operative multiplayer for Daggerfa
 
 
 ***\_\_\_\_\_FEATURE OVERVIEW***
-
+[gif1]
 * **Up to 8 players in one shared world:** the same enemies, loot, shop shelves, containers, corpses, doors, townspeople, weather and time
 * **Shared quests:** accept a quest and the others can take the very same one, and progress by any of you counts
 * **Positional voice chat**, muffled by walls and echoing in dungeons, with per-player volume and mute
 * **Party status boxes** with each player's portrait, vitals and held weapon visible
 * **Downed instead of dead:** anyone can revive you, and if nobody can, the party votes whether to return to the last save
 * **CO-OP SAVE** and **CO-OP LOAD**: the whole party saves and resumes together
+[ui1]
 * **Shared resting**, **solo travel** or **follow the group** as you wish in the moment
 * Wall tap, whistle and proximity text chat for when voice is not an option
 * **Co-op spells granted by primary skills:** Heal Other, Detect Ally, Teleport To Ally and Teleport Ally
 * A new skill, **Leadership**, and a new party-centric class built around it, the **Merchant**
 * Play as a companion **Imp** with magical beastly abilities, or an **Ancestral Ghost** that can possess any enemy in the world!
+[gif2]
 * **Appearance selection menu** - Sprite, color hues, and height
+[gif4]
 * **Over-the-shoulder view** in the style of Resident Evil 4, with a Morrowind-style 360 vanity camera on hold
 * **Server game modifiers:** damage dealt, damage taken, gold found dials, plus follow-the-leader and death state options
 * **World touches:** Enemies see by light and are blind in the dark, dungeon entities wander and seek out prey, town guards help against monsters, missed arrows can be recovered, tap on dungeon walls or whistle to clue other players to your location when you get lost, and menus no longer pause the world so you could die any moment!
@@ -50,13 +53,13 @@ A new Merchant starts with spells from their own schools only. Thaumaturgy as a 
 ***\_\_\_\_\_GHOSTS \& GOBLINS***
 
 <!-- IMAGE: Imp and Ancestor -->
-
+[ui5]
 Play as a companion **Imp**, with all the abilities of an enemy Imp found in Daggerfall, or as an **Ancestral Ghost**, who can fly through walls and possess enemies in the world.
 
 Familiars skip character creation and join as a companion to other players. Name your creature, bash doors in with it, and follow a friend. Change your colors in the APPEARANCE menu.
 
-
-
+[ui4]
+[gif3]
 The **Ancestor** takes over an enemy when you activate an enemy in the world: you gain that creature's body, stats, spells and weapons. Hold activate again to free yourself once again.
 
 
@@ -70,7 +73,7 @@ Ancestor has the free spell Teleport To Exit, cannot drown, and can fast travel 
 
 
 ***\_\_\_\_\_GUIDES \& CONTROLS***
-
+[ui2]
 **Host:** start or load a game, open the pause menu (Esc), **NETWORK**, **HOST**.
 **Join:** pause menu, **NETWORK**, then click a game found on your network, or type the host's address and press **JOIN**.
 You can also choose first with **NETWORK SETTINGS** on the title screen.
@@ -146,7 +149,7 @@ When a downed player's timer runs out, everyone gets 30 seconds to vote on going
 
 
 ***\_\_\_\_\_THE NETWORK MENU***
-
+[ui3]
 The stone **NETWORK** menu is where a session starts and ends. It opens by itself the first time you are in the world without a session (a second after you start or load a game), and any time from the **NETWORK** button in the pause menu (`Esc`) or **NETWORK SETTINGS** on the title screen. After a session ends (EXIT, the host quitting, a lost connection) the next game you start or load asks again.
 
 |Button|What it does|
