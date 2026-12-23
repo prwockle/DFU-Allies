@@ -1,0 +1,71 @@
+# Sends a published GitHub release's zip to the Nexus page as a new version of the main file.
+# Needs the NEXUS_API_KEY repository secret. A manual run only lists the page's files.
+name: Nexus upload
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NEXUS_MOD_ID: "12571369276922" # API id of nexusmods.com/daggerfallunity/mods/1530
+  NEXUS_FILE_ID: "" # API id of the main file, from the manual run
+
+jobs:
+  check:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: List the files on the Nexus page (uploads nothing)
+        env:
+          NEXUS_API_KEY: ${{ secrets.NEXUS_API_KEY }}
+        run: |
+          curl -sS --fail-with-body -A dfu-allies-release -H "apikey: $NEXUS_API_KEY" \
+            "https://api.nexusmods.com/v3/mods/$NEXUS_MOD_ID/files" | jq .
+
+  upload:
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch the release zip and changelog
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          BODY: ${{ github.event.release.body }}
+        run: |
+          test -n "$NEXUS_FILE_ID" || { echo "NEXUS_FILE_ID is not set"; exit 1; }
+          VERSION="${TAG#v}"
+          ZIP="DFU-Allies-$TAG.zip"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ZIP"
+          {
+            echo "version=$VERSION"
+            echo "zip=$ZIP"
+            echo "changelog<<END_OF_CHANGELOG"
+            # the bullets under "**New in x**" in the release notes
+            printf '%s\n' "$BODY" | tr -d '\r' | awk '
+              /^\*\*New in/ { on = 1; next }
+              on && /^[*-] / { sub(/^[*-] /, ""); gsub(/\*\*/, ""); print; next }
+              on && NF { exit }'
+            echo "END_OF_CHANGELOG"
+          } >> "$GITHUB_OUTPUT"
+
+      # pinned to the commit of v1.0.0-beta.11, since this step is handed the API key
+      - name: Upload to Nexus Mods
+        uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2
+        with:
+          api_key: ${{ secrets.NEXUS_API_KEY }}
+          file_id: ${{ env.NEXUS_FILE_ID }}
+          mod_id: ${{ env.NEXUS_MOD_ID }}
+          filename: ${{ steps.release.outputs.zip }}
+          version: ${{ steps.release.outputs.version }}
+          display_name: DFU Allies V${{ steps.release.outputs.version }}
+          description: The complete standalone game folder. Extract, run DFU Allies.exe and pick your DAGGER folder.
+          changelog: ${{ steps.release.outputs.changelog }}
+          category: main
+          archive_existing_version: "true"
+          update_mod_version: "true"
+          allow_mod_manager_download: "false"
