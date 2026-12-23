@@ -12,7 +12,7 @@ permissions:
 
 env:
   NEXUS_MOD_ID: "12571369276922" # API id of nexusmods.com/daggerfallunity/mods/1530
-  NEXUS_FILE_ID: "" # API id of the main file, from the manual run
+  NEXUS_FILE_ID: "8648784" # API id of the main file (manual run lists it)
 
 jobs:
   check:
